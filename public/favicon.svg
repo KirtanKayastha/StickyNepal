@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64">
+    <rect width="512" height="512" rx="86" fill="#080808"/>
+    <circle cx="256" cy="256" r="192" fill="none" stroke="#E8E1D4" stroke-width="4"/>
+    <circle cx="256" cy="256" r="180" fill="none" stroke="#E8E1D4" stroke-width="1.2" opacity="0.45" stroke-dasharray="2 7"/>
+    <!-- orbit -->
+    <ellipse cx="256" cy="256" rx="226" ry="82" fill="none" stroke="#E8E1D4" stroke-width="7" transform="rotate(-24 256 256)"/>
+    <ellipse cx="256" cy="256" rx="226" ry="82" fill="none" stroke="#8052A5" stroke-width="3" transform="rotate(-24 256 256)" opacity="0.7"/>
+    <!-- monogram -->
+    <text x="192" y="336" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-style="italic" font-size="264" fill="#E8E1D4" letter-spacing="-16">S</text>
+    <text x="326" y="336" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-style="italic" font-size="264" fill="#E8E1D4" letter-spacing="-16">N</text>
+    <!-- stars -->
+    <polygon points="256.00,66.00 260.24,87.76 282.00,92.00 260.24,96.24 256.00,118.00 251.76,96.24 230.00,92.00 251.76,87.76" fill="#E8E1D4" />
+    <polygon points="390.00,98.00 393.54,116.46 412.00,120.00 393.54,123.54 390.00,142.00 386.46,123.54 368.00,120.00 386.46,116.46" fill="#8052A5" />
+    <polygon points="256.00,398.00 259.54,416.46 278.00,420.00 259.54,423.54 256.00,442.00 252.46,423.54 234.00,420.00 252.46,416.46" fill="#E8E1D4" />
+    <polygon points="122.00,360.00 124.12,369.88 134.00,372.00 124.12,374.12 122.00,384.00 119.88,374.12 110.00,372.00 119.88,369.88" fill="#B7FF45" />
+    <polygon points="402.00,339.00 404.12,347.88 413.00,350.00 404.12,352.12 402.00,361.00 399.88,352.12 391.00,350.00 399.88,347.88" fill="#E8E1D4" />
+  </svg>

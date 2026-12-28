@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment files (never commit secrets — .env.example is the template)
+.env
+.env.*
+!.env.example
+
+# Local SQLite database (created by `npm run db:push` / `npm run db:seed`)
+prisma/dev.db
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+# Generated at build time by scripts/db-run.mjs when DATABASE_URL is PostgreSQL
+prisma/schema.postgres.prisma
+
+# Runtime uploads (seeded artwork lives in public/art and IS committed)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Raw artwork originals dropped into the project root — reference files only, never served
+/*.jpeg
+/*.jpg
+/*.png
+/*.webp
+/*.psd
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

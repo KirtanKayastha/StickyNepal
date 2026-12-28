@@ -1,0 +1,90 @@
+# StickyNepal — Render Blueprint (Infrastructure as Code)
+#
+# How to deploy:
+#   1. Push this repository to GitHub (branch: main).
+#   2. In the Render Dashboard: New → Blueprint → connect the repo → Apply.
+#   3. Render creates the Postgres database + web service and prompts for the
+#      values marked `sync: false` below (ADMIN_PASSWORD, optional Cloudinary keys).
+#
+# Notes:
+#   - The build command runs `npm run deploy:db`, which auto-detects the PostgreSQL
+#     DATABASE_URL, generates the Prisma client for PostgreSQL, pushes the schema and
+#     seeds the catalogue ONLY when the database is empty.
+#   - Demo test-checkout flags are explicitly OFF. Real payment gateways
+#     (eSewa / Khalti) remain intentionally unwired stubs — see README.
+#   - The free plan is fine for demos/staging. Render's free Postgres expires 30 days
+#     after creation and free web services spin down after 15 minutes idle; upgrade
+#     both to paid plans for a real store. See README "Deploy to Render".
+
+databases:
+  - name: stickynepal-db
+    databaseName: stickynepal
+    user: stickynepal
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: stickynepal
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    buildCommand: npm ci --include=dev && npm run deploy:db && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      # Injected from the Render Postgres instance above (internal connection string).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stickynepal-db
+          property: connectionString
+      # Signing secret for admin session JWTs — generated once by Render.
+      - key: AUTH_SECRET
+        generateValue: true
+      # Admin account created/seeded on first deploy. Enter a strong password (12+ chars)
+      # when prompted. Changing ADMIN_PASSWORD here and redeploying rotates the login.
+      - key: ADMIN_NAME
+        value: Sticky Admin
+      - key: ADMIN_EMAIL
+        value: admin@stickynepal.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Payments — honest defaults. Nothing here fakes a live gateway.
+      - key: PAYMENT_COD_ENABLED
+        value: "true"
+      - key: PAYMENT_BANK_TRANSFER_ENABLED
+        value: "false"
+      - key: BANK_TRANSFER_DETAILS
+        value: ""
+      - key: PAYMENT_TEST_MODE
+        value: "false"
+      - key: PAYMENT_TEST_ALLOW_IN_PRODUCTION
+        value: "false"
+      # Image uploads. Render's filesystem is ephemeral, so product-image uploads
+      # require Cloudinary. Leave the credentials blank to disable uploads (you can
+      # still paste hosted image URLs in the admin product form).
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: stickynepal
+      # Shipping: free shipping threshold in NPR.
+      - key: SHIPPING_FREE_THRESHOLD
+        value: "2500"
+      # Optional — set to your public URL (e.g. https://stickynepal.onrender.com or
+      # your custom domain) after the first deploy. Until then the app falls back to
+      # Render's RENDER_EXTERNAL_URL for canonical URLs, sitemap and Open Graph tags.
+      # (Adding this in the dashboard triggers a rebuild, which is required because
+      # NEXT_PUBLIC_* values are baked into the client bundle at build time.)
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false

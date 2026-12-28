@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" >
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.88  0 0 0 0 0.83  0 0 0 0.62 0"/>
+  </filter>
+  <filter id="rough" x="-8%" y="-8%" width="116%" height="116%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="roughSm" x="-8%" y="-8%" width="116%" height="116%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"/>
+  </filter>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  
+    <pattern id="dots-ink" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#080808"/></pattern>
+    <pattern id="dots-bone" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#E8E1D4"/></pattern>
+    <pattern id="dots-violet" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.9" fill="#8052A5"/></pattern>
+    <pattern id="dots-acid" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.9" fill="#B7FF45"/></pattern>
+    <pattern id="dots-lilac" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.9" fill="#B695DD"/></pattern>
+    <pattern id="check-acid" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#080808"/><rect width="20" height="20" fill="#B7FF45"/><rect x="20" y="20" width="20" height="20" fill="#B7FF45"/></pattern>
+    <pattern id="check-bone" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#080808"/><rect width="20" height="20" fill="#E8E1D4"/><rect x="20" y="20" width="20" height="20" fill="#E8E1D4"/></pattern>
+    <pattern id="stripes-ink" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="26" height="26" fill="#E8E1D4"/><rect width="12" height="26" fill="#080808"/></pattern>
+    <pattern id="stripes-violet" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="28" height="28" fill="#49305F"/><rect width="13" height="28" fill="#8052A5"/></pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#E8E1D4" stroke-width="2" opacity="0.35"/></pattern>
+    <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE7FF"/><stop offset="0.25" stop-color="#B695DD"/><stop offset="0.5" stop-color="#F5D0E6"/><stop offset="0.75" stop-color="#B7FF45"/><stop offset="1" stop-color="#6B5BD6"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2EEE6"/><stop offset="0.22" stop-color="#8F897F"/><stop offset="0.48" stop-color="#E1DACD"/><stop offset="0.72" stop-color="#5D5850"/><stop offset="1" stop-color="#CFC7B8"/></linearGradient>
+    <linearGradient id="gunmetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A5552"/><stop offset="0.25" stop-color="#191817"/><stop offset="0.5" stop-color="#4B4642"/><stop offset="0.78" stop-color="#111"/><stop offset="1" stop-color="#3B3733"/></linearGradient>
+    
+</defs>
+<rect width="1000" height="1000" fill="#080808"/>
+<defs><radialGradient id="vstage" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#5E3A82"/><stop offset="0.55" stop-color="#2A1838"/><stop offset="1" stop-color="#080808"/></radialGradient></defs><rect width="1000" height="1000" fill="url(#vstage)"/><rect width="1000" height="1000" filter="url(#grain)" opacity="0.22"/>
+    <path d="M 38 64 V 38 H 64" fill="none" stroke="#E8E1D4" stroke-width="3" opacity="0.3"/><path d="M 962 64 V 38 H 936" fill="none" stroke="#E8E1D4" stroke-width="3" opacity="0.3"/><path d="M 38 936 V 962 H 64" fill="none" stroke="#E8E1D4" stroke-width="3" opacity="0.3"/><path d="M 962 936 V 962 H 936" fill="none" stroke="#E8E1D4" stroke-width="3" opacity="0.3"/>
+    <g transform="translate(-164 22) scale(0.74) rotate(8 500 498)"><g filter="url(#shadow)">
+    <circle cx="500" cy="498" r="342" fill="url(#silver)"/>
+    <circle cx="500" cy="498" r="330" fill="url(#silver)"/>
+    <circle cx="500" cy="498" r="315" fill="#0B0B0B"/>
+    <clipPath id="badge129"><circle cx="500" cy="498" r="305"/></clipPath>
+    <g clip-path="url(#badge129)"><defs><radialGradient id="cadet124" cx="50%" cy="40%" r="68%"><stop offset="0" stop-color="#2A1F55"/><stop offset="0.55" stop-color="#110D22"/><stop offset="1" stop-color="#06050C"/></radialGradient></defs>
+    <circle cx="500" cy="498" r="310" fill="url(#cadet124)"/>
+    <polygon points="240.00,305.00 241.71,314.29 251.00,316.00 241.71,317.71 240.00,327.00 238.29,317.71 229.00,316.00 238.29,314.29" fill="#E8E1D4" /><polygon points="760.00,284.80 762.05,295.95 773.20,298.00 762.05,300.05 760.00,311.20 757.95,300.05 746.80,298.00 757.95,295.95" fill="#E8E1D4" /><polygon points="248.00,601.20 249.37,608.63 256.80,610.00 249.37,611.37 248.00,618.80 246.63,611.37 239.20,610.00 246.63,608.63" fill="#E8E1D4" /><polygon points="764.00,579.90 765.88,590.12 776.10,592.00 765.88,593.88 764.00,604.10 762.12,593.88 751.90,592.00 762.12,590.12" fill="#E8E1D4" /><polygon points="330.00,254.30 331.20,260.80 337.70,262.00 331.20,263.20 330.00,269.70 328.80,263.20 322.30,262.00 328.80,260.80" fill="#E8E1D4" /><polygon points="676.00,675.20 677.37,682.63 684.80,684.00 677.37,685.37 676.00,692.80 674.63,685.37 667.20,684.00 674.63,682.63" fill="#E8E1D4" />
+    <ellipse cx="500" cy="520" rx="250" ry="250" fill="none" stroke="#8052A5" stroke-width="2" transform="rotate(0 500 520)" opacity="0.6"/>
+    <ellipse cx="500" cy="524" rx="286" ry="82" fill="none" stroke="#B7FF45" stroke-width="7" transform="rotate(-18 500 524)" opacity="0.85"/>
+    <!-- helmet -->
+    <g filter="url(#shadow)">
+      <circle cx="500" cy="498" r="158" fill="#E8E1D4"/>
+      <circle cx="500" cy="498" r="158" fill="none" stroke="#080808" stroke-width="6"/>
+      <path d="M 376 438 Q 500 384 624 438 L 632 560 Q 500 628 368 560 Z" fill="#13101F" stroke="#080808" stroke-width="8"/>
+      <path d="M 398 468 Q 500 420 602 468 L 602 502 Q 500 462 398 502 Z" fill="#B695DD" opacity="0.45"/>
+      <path d="M 410 520 Q 470 552 540 548" fill="none" stroke="#B7FF45" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="612" cy="500" r="26" fill="#8052A5" stroke="#080808" stroke-width="6"/>
+      <circle cx="612" cy="500" r="9" fill="#B7FF45"/>
+      <rect x="466" y="640" width="68" height="34" fill="#E8E1D4" stroke="#080808" stroke-width="5"/>
+      <path d="M 404 652 Q 500 692 596 652 L 618 714 Q 500 744 382 714 Z" fill="#E8E1D4" stroke="#080808" stroke-width="6"/>
+      <circle cx="500" cy="706" r="14" fill="#8052A5" stroke="#080808" stroke-width="4"/>
+    </g>
+    <path d="M 500 340 L 500 288" stroke="#E8E1D4" stroke-width="5"/>
+    <polygon points="500.00,256.00 503.54,272.46 520.00,276.00 503.54,279.54 500.00,296.00 496.46,279.54 480.00,276.00 496.46,272.46" fill="#B7FF45" />
+    <defs><path id="arc125" d="M 222 498 A 278 278 0 1 1 778 498"/></defs><text font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="38" fill="#E8E1D4" letter-spacing="5"><textPath href="#arc125" startOffset="50%" text-anchor="middle">SPACE CADET ✦ SPACE CADET ✦ SPACE CADET ✦</textPath></text>
+    <defs><path id="arc126" d="M 216 498 A 284 284 0 0 0 784 498"/></defs><text font-family="'Courier New', Courier, monospace" font-weight="700" font-size="20" fill="#B7FF45" letter-spacing="4"><textPath href="#arc126" startOffset="50%" text-anchor="middle">ORBIT 27 · LOST BUT LOOKING GOOD</textPath></text>
+    <circle cx="278" cy="404" r="20" fill="#B7FF45"/>
+    <circle cx="742" cy="600" r="14" fill="#8052A5"/></g>
+    <circle cx="500" cy="498" r="305" fill="none" stroke="#080808" stroke-width="3" opacity="0.8"/>
+    <circle cx="500" cy="498" r="322" fill="none" stroke="#080808" stroke-width="2.5" opacity="0.6"/>
+    <!-- rim highlight -->
+    <path d="M 209.60000000000002 432 A 330 330 0 0 1 467 194.39999999999998" fill="none" stroke="#FFF7E8" stroke-width="7" opacity="0.42" stroke-linecap="round"/>
+    <path d="M 566 795 A 330 330 0 0 0 793.7 570.6" fill="none" stroke="#000" stroke-width="6" opacity="0.35" stroke-linecap="round"/>
+    <!-- gloss -->
+    <path d="M 262.4 286.79999999999995 Q 450.5 201 615.5 253.8 Q 450.5 273.6 302 385.8 Z" fill="#fff" opacity="0.10"/>
+  </g></g>
+    <g filter="url(#shadow)">
+    <circle cx="700" cy="640" r="158" fill="url(#silver)"/>
+    <circle cx="700" cy="640" r="146" fill="#A9A296"/>
+    <circle cx="700" cy="640" r="128" fill="none" stroke="#6F685E" stroke-width="2" stroke-dasharray="4 5"/>
+    <text x="700" y="737.96" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="10" fill="#4A453F" letter-spacing="2">STICKYNEPAL · KTM · NEPAL</text>
+    <g transform="rotate(-32 700 640)">
+      <rect x="602.04" y="630" width="195.92" height="20" rx="10" fill="url(#silver)" stroke="#54504A" stroke-width="3"/>
+      <circle cx="602.04" cy="640" r="16" fill="none" stroke="#54504A" stroke-width="6"/>
+      <path d="M 779 640 L 813.76 610" fill="none" stroke="#54504A" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="779" cy="640" r="22" fill="#8D8579" stroke="#54504A" stroke-width="4"/>
+    </g>
+    <circle cx="700" cy="640" r="152" fill="none" stroke="#fff" stroke-width="3" opacity="0.25"/>
+  </g>
+    <rect x="560" y="842" width="380" height="66" fill="#B7FF45"/>
+    <text x="750" y="886" text-anchor="middle" font-family="'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="33" fill="#080808" letter-spacing="3">GLOW ENAMEL / 58 · 32 MM</text>
+    <text x="78" y="940" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-size="37" fill="#E8E1D4" letter-spacing="3">ORBIT 27 · REPORTING FOR DUTY.</text>
+  
+</svg>

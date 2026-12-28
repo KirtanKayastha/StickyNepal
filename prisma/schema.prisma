@@ -1,0 +1,233 @@
+// StickyNepal — Prisma schema
+//
+// Local development runs on SQLite so the full store works with zero setup.
+// To move to PostgreSQL: change `provider` to "postgresql", set DATABASE_URL,
+// and run `prisma migrate dev`. All money is stored as integer paisa (1 NPR = 100 paisa).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("CUSTOMER") // CUSTOMER | ADMIN
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  carts        Cart[]
+  orders       Order[]
+  addresses    Address[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  kicker      String?
+  description String?
+  accent      String    @default("violet")
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id                  String            @id @default(cuid())
+  name                String
+  slug                String            @unique
+  sku                 String            @unique
+  categoryId          String
+  shortDescription    String
+  description         String
+  // Selling price (SP) per piece. null = "Price TBA" (to be announced): the product stays
+  // browsable but cannot be added to a bag or ordered until a price is set in admin.
+  pricePaisa          Int?
+  // Cost price (CP) per piece. Admin-only — never exposed on the storefront. null = not set / TBA.
+  costPaisa           Int?
+  compareAtPricePaisa Int?
+  status              String            @default("ACTIVE") // ACTIVE | DRAFT | ARCHIVED
+  isFeatured          Boolean           @default(false)
+  isBestSeller        Boolean           @default(false)
+  isNew               Boolean           @default(false)
+  specs               String            @default("{}") // JSON string of label/value spec pairs
+  shippingInfo        String?
+  careInfo            String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  category            Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images              ProductImage[]
+  variants            ProductVariant[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+
+  @@index([categoryId])
+  @@index([status, isFeatured])
+  @@index([status, isBestSeller])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model ProductVariant {
+  id              String        @id @default(cuid())
+  productId       String
+  label           String
+  sku             String        @unique
+  option1         String?
+  option2         String?
+  // Added to the product's selling price (SP) to get this option's price. May be negative
+  // (e.g. a 32 mm badge is cheaper than the 58 mm base). Ignored while the product is TBA.
+  priceDeltaPaisa Int           @default(0)
+  // Optional cost price (CP) per piece for this option; falls back to Product.costPaisa.
+  costPaisa       Int?
+  isDefault       Boolean       @default(false)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventory       Inventory?
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+
+  @@index([productId])
+}
+
+model Inventory {
+  id                String         @id @default(cuid())
+  variantId         String         @unique
+  quantity          Int            @default(0)
+  lowStockThreshold Int            @default(5)
+  updatedAt         DateTime       @updatedAt
+  variant           ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items     CartItem[]
+  orders    Order[]
+}
+
+model CartItem {
+  id             String          @id @default(cuid())
+  cartId         String
+  productId      String
+  variantId      String?
+  quantity       Int
+  unitPricePaisa Int
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  cart           Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([cartId])
+  @@index([productId])
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String?
+  fullName    String
+  phone       String
+  province    String
+  district    String
+  city        String
+  addressLine String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orders      Order[]
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  accessToken    String      @unique
+  userId         String?
+  cartId         String?
+  addressId      String?
+  customerName   String
+  phone          String
+  email          String
+  province       String
+  district       String
+  city           String
+  addressLine    String
+  notes          String?
+  subtotalPaisa  Int
+  shippingPaisa  Int
+  totalPaisa     Int
+  currency       String      @default("NPR")
+  status         String      @default("PENDING") // PENDING | CONFIRMED | PROCESSING | SHIPPED | DELIVERED | CANCELLED
+  paymentMethod  String // COD | ESEWA | KHALTI | BANK_TRANSFER | TEST
+  paymentStatus  String      @default("PENDING") // PENDING | AWAITING_VERIFICATION | PAID | FAILED | REFUNDED | CANCELLED
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  cart           Cart?       @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  address        Address?    @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  payments       Payment[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                 String          @id @default(cuid())
+  orderId            String
+  productId          String?
+  variantId          String?
+  name               String
+  slug               String
+  image              String?
+  variantLabel       String?
+  sku                String
+  unitPricePaisa     Int
+  quantity           Int
+  lineTotalPaisa     Int
+  order              Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product            Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant            ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  orderId     String
+  provider    String
+  status      String
+  amountPaisa Int
+  reference   String?
+  metadata    String? // JSON string
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
