@@ -35,7 +35,7 @@ export function ContactComposer() {
     const subject = `[${topic}] — ${name.trim()}`;
     const greeting = message.trim().startsWith("Hi StickyNepal,") ? "" : "Hi StickyNepal,\n\n";
     const body = `${greeting}${message.trim()}\n\n—\n${name.trim()}\n${email.trim()}\nTopic: ${topic}`;
-    const href = `mailto:hello@stickynepal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const href = `mailto:stickynepal@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
     window.location.href = href;
   }
@@ -135,7 +135,7 @@ export function ContactComposer() {
       </button>
       <p className="mt-3 text-[12px] leading-relaxed text-ash">
         This composer doesn&apos;t send anything through the website — it opens your email app with the subject and
-        message pre-filled, addressed to <span className="font-mono text-bone/85">hello@stickynepal.com</span>. Prefer
+        message pre-filled, addressed to <span className="font-mono text-bone/85">stickynepal@gmail.com</span>. Prefer
         to write directly? Just email us.
       </p>
 
@@ -143,7 +143,7 @@ export function ContactComposer() {
         <p className="mt-4 flex items-start gap-2.5 border border-acid/40 bg-acid/[0.06] px-4 py-3 text-[13px] leading-relaxed text-bone/85" role="status">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-acid" />
           Your email app should be opening now. If nothing happened, copy your message and send it to
-          hello@stickynepal.com — and check that a default mail app is set up on this device.
+          stickynepal@gmail.com — and check that a default mail app is set up on this device.
         </p>
       )}
     </form>

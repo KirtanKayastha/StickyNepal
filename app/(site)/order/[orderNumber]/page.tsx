@@ -137,7 +137,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#ff8f7a]" />
             <p className="text-sm leading-relaxed text-bone/85">
               This order has been <strong>cancelled</strong> and will not be dispatched. If you already paid, contact
-              us at hello@stickynepal.com and we&apos;ll sort it out.
+              us at stickynepal@gmail.com and we&apos;ll sort it out.
             </p>
           </div>
         )}
@@ -223,7 +223,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                 <p className="mt-3 text-sm leading-relaxed text-bone/80">
                   Transfer <strong className="text-bone">{formatNPR(order.totalPaisa)}</strong> using order number{" "}
                   <span className="font-mono">{order.orderNumber}</span> as the reference, then email the receipt to
-                  hello@stickynepal.com.
+                  stickynepal@gmail.com.
                 </p>
                 {bankDetails && (
                   <pre className="mt-3 whitespace-pre-wrap border border-line bg-ink p-3 font-mono text-[11px] leading-relaxed text-bone">

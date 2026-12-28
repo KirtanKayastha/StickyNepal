@@ -117,7 +117,7 @@ class BankTransferAdapter implements PaymentAdapter {
       badge: this.badge,
       kind: this.kind,
       bankDetails: this.details() || undefined,
-      instructions: `Transfer the order total to the account below, then email the reference to hello@stickynepal.com. Your order stays marked Awaiting Payment Verification until we confirm it.\n\n${this.details()}`
+      instructions: `Transfer the order total to the account below, then email the reference to stickynepal@gmail.com. Your order stays marked Awaiting Payment Verification until we confirm it.\n\n${this.details()}`
     };
   }
   async initiate(input: PaymentInitInput): Promise<PaymentInitResult> {

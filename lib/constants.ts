@@ -13,9 +13,9 @@ export const SITE = {
   description:
     "StickyNepal is an independent art and experimental merch label from Kathmandu — unofficial fan-made band stickers lead the line, alongside original vinyl stickers, pin badges, streetwear, posters, large-format wall murals and laptop wraps.",
   url: canonicalUrl,
-  email: "hello@stickynepal.com",
+  email: "stickynepal@gmail.com",
   city: "Kathmandu, Nepal",
-  instagram: "https://www.instagram.com/",
+  instagram: "https://www.instagram.com/stickynepal/",
   tiktok: "https://www.tiktok.com/",
   facebook: "https://www.facebook.com/"
 };

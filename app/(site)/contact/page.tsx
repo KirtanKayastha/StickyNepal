@@ -8,7 +8,7 @@ import { SITE } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Contact — Talk to StickyNepal",
   description:
-    "Questions about an order, wholesale, custom commissions or collaborations? Contact StickyNepal in Kathmandu — email hello@stickynepal.com or DM on Instagram.",
+    "Questions about an order, wholesale, custom commissions or collaborations? Contact StickyNepal in Kathmandu — email stickynepal@gmail.com or DM on Instagram.",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "Contact StickyNepal",
@@ -22,9 +22,9 @@ const CHANNELS = [
   {
     icon: Mail,
     label: "Email",
-    value: "hello@stickynepal.com",
+    value: "stickynepal@gmail.com",
     note: "Best for order help, wholesale and anything with attachments.",
-    href: "mailto:hello@stickynepal.com",
+    href: "mailto:stickynepal@gmail.com",
     cta: "Write an email"
   },
   {

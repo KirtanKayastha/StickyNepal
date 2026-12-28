@@ -388,7 +388,7 @@ const products: SeedProduct[] = [
     category: "stickers",
     shortDescription: "Twelve kiss-cut vinyl stickers on one sheet — all six designs in matte and holographic. Price to be announced.",
     description:
-      "The whole StickyNepal sticker universe on one sheet. Twelve kiss-cut vinyl stickers — Third Eye, Total Chaos, Lost in Space, Mind Control, No Signal and Stay Weird — each printed once in matte and once in holographic / holo foil, so you can split the sheet with friends or keep the lot for your laptop, bottle, notebook and hostel bunk.\n\nSame heavy die-cut vinyl as our singles, sealed with a waterproof, heat-resistant laminate that shrugs off rain, spills, direct sun and Nepal's weather swings.\n\nPrice for the 12-piece sheet is to be announced (TBA). Want a sheet of your own artwork instead? Custom stickers are available — email hello@stickynepal.com with your design, size and quantity for a quote.",
+      "The whole StickyNepal sticker universe on one sheet. Twelve kiss-cut vinyl stickers — Third Eye, Total Chaos, Lost in Space, Mind Control, No Signal and Stay Weird — each printed once in matte and once in holographic / holo foil, so you can split the sheet with friends or keep the lot for your laptop, bottle, notebook and hostel bunk.\n\nSame heavy die-cut vinyl as our singles, sealed with a waterproof, heat-resistant laminate that shrugs off rain, spills, direct sun and Nepal's weather swings.\n\nPrice for the 12-piece sheet is to be announced (TBA). Want a sheet of your own artwork instead? Custom stickers are available — email stickynepal@gmail.com with your design, size and quantity for a quote.",
     // SP is TBA for now — the 12-piece sheet cannot be ordered until a price is announced.
     cost: 350, // CP per 12-piece sheet (Rs. 350)
     isNew: true,
@@ -397,7 +397,7 @@ const products: SeedProduct[] = [
       Finish: "Matte vinyl and holographic / holo foil",
       Material: "UV-resistant die-cut vinyl",
       ...VINYL_DURABILITY,
-      Custom: "Custom stickers available — email hello@stickynepal.com with artwork, size and quantity for a quote"
+      Custom: "Custom stickers available — email stickynepal@gmail.com with artwork, size and quantity for a quote"
     },
     shippingInfo: SHIPPING_PHYSICAL,
     images: ["/art/products/sticker-sheet-12-1.svg", "/art/products/sticker-sheet-12-2.svg"],

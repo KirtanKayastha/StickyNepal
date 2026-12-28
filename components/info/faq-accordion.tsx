@@ -9,7 +9,7 @@ const FAQS: { q: string; a: string; group: string; id?: string }[] = [
   {
     group: "Orders & delivery",
     q: "Where does StickyNepal ship?",
-    a: "We ship physical orders across all seven provinces of Nepal from Kathmandu. Delivery usually takes 1–3 working days inside the Kathmandu Valley and 3–7 working days outside the valley, after a 2–4 working day dispatch window.\n\nWe don't currently offer international shipping through this store. For international requests, email hello@stickynepal.com and we'll see what's possible."
+    a: "We ship physical orders across all seven provinces of Nepal from Kathmandu. Delivery usually takes 1–3 working days inside the Kathmandu Valley and 3–7 working days outside the valley, after a 2–4 working day dispatch window.\n\nWe don't currently offer international shipping through this store. For international requests, email stickynepal@gmail.com and we'll see what's possible."
   },
   {
     group: "Orders & delivery",
@@ -29,7 +29,7 @@ const FAQS: { q: string; a: string; group: string; id?: string }[] = [
   {
     group: "Payments",
     q: "How much do products cost?",
-    a: "All prices are per piece and in Nepalese Rupees (NPR).\n\n• Single stickers: Rs. 70 each.\n• Badges: 58 mm Rs. 200; 32 mm Rs. 100.\n• Posters (12 × 18 in): Rs. 200 per piece.\n• 12-piece sticker sheets: price to be announced (TBA).\n• Band stickers, merch, laptop wraps, band posters and wall murals: price to be announced (TBA).\n\nAnything marked “Price TBA” can't be added to a bag or ordered yet. Open its product page and hit “Ask about this piece” (or email hello@stickynepal.com) and we'll reply with the price as soon as it's announced.",
+    a: "All prices are per piece and in Nepalese Rupees (NPR).\n\n• Single stickers: Rs. 70 each.\n• Badges: 58 mm Rs. 200; 32 mm Rs. 100.\n• Posters (12 × 18 in): Rs. 200 per piece.\n• 12-piece sticker sheets: price to be announced (TBA).\n• Band stickers, merch, laptop wraps, band posters and wall murals: price to be announced (TBA).\n\nAnything marked “Price TBA” can't be added to a bag or ordered yet. Open its product page and hit “Ask about this piece” (or email stickynepal@gmail.com) and we'll reply with the price as soon as it's announced.",
     id: "pricing"
   },
   {
@@ -65,12 +65,12 @@ const FAQS: { q: string; a: string; group: string; id?: string }[] = [
   {
     group: "Products & sizing",
     q: "Can I get custom stickers?",
-    a: "Yes — custom stickers are available. We print your own artwork, band logo, shop sticker or event giveaway on the same waterproof, heat-resistant, weatherproof vinyl as our singles. Email hello@stickynepal.com (or use the Contact page) with your design, size and quantity and we'll quote you. The 12-piece sticker sheet is also priced TBA for now."
+    a: "Yes — custom stickers are available. We print your own artwork, band logo, shop sticker or event giveaway on the same waterproof, heat-resistant, weatherproof vinyl as our singles. Email stickynepal@gmail.com (or use the Contact page) with your design, size and quantity and we'll quote you. The 12-piece sticker sheet is also priced TBA for now."
   },
   {
     group: "Products & sizing",
     q: "Do you accept returns or exchanges?",
-    a: "Because most items are produced in small runs, we only accept returns or exchanges for damaged or incorrect items. If something arrives wrong, email hello@stickynepal.com within 48 hours of delivery with your order number and a photo — we'll make it right. Wall murals are printed and cut to order, so please measure your wall carefully before ordering."
+    a: "Because most items are produced in small runs, we only accept returns or exchanges for damaged or incorrect items. If something arrives wrong, email stickynepal@gmail.com within 48 hours of delivery with your order number and a photo — we'll make it right. Wall murals are printed and cut to order, so please measure your wall carefully before ordering."
   },
   {
     group: "Band stickers & wall murals",

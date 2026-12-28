@@ -25,7 +25,7 @@ const STEPS = [
   {
     icon: Mail,
     title: "Lost the link?",
-    copy: "Email hello@stickynepal.com from the address you used at checkout, include your order number if you have it, and we'll help you out."
+    copy: "Email stickynepal@gmail.com from the address you used at checkout, include your order number if you have it, and we'll help you out."
   }
 ];
 

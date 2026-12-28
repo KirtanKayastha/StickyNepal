@@ -163,7 +163,7 @@ export default function CreditsPage() {
                 Band posters and band stickers are unofficial fan-made tribute pieces and are not affiliated with or
                 endorsed by the bands. The store owner is responsible for confirming rights and permissions for any
                 supplied artwork before selling prints or stickers. Rights holders can contact{" "}
-                <span className="font-mono text-bone/80">hello@stickynepal.com</span> for takedowns or corrections.
+                <span className="font-mono text-bone/80">stickynepal@gmail.com</span> for takedowns or corrections.
               </p>
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function CreditsPage() {
                   Credit costs nothing. Taking someone&apos;s work without it costs everything.
                 </p>
                 <p className="mt-3 text-[13px] leading-relaxed text-ash">
-                  If you believe something on this site uses your work incorrectly, email hello@stickynepal.com and
+                  If you believe something on this site uses your work incorrectly, email stickynepal@gmail.com and
                   we&apos;ll fix it promptly.
                 </p>
               </div>
