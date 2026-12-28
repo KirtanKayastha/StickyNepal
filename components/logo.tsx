@@ -18,31 +18,14 @@ export function Logo({
       aria-label="StickyNepal — home"
       className={clsx("group inline-flex shrink-0 items-center gap-2.5", className)}
     >
-      <span
-        className={clsx(
-          "font-gothic leading-[0.8] tracking-tight text-bone transition-colors duration-300 group-hover:text-acid",
-          size === "lg" ? "text-[58px] sm:text-[84px]" : "text-[36px] sm:text-[40px]"
-        )}
-      >
-        Sticky
-      </span>
-      <span className="flex flex-col items-start leading-none">
-        <span
-          className={clsx(
-            "border-b-2 border-acid pb-0.5 font-condensed font-bold uppercase leading-none tracking-[0.2em] text-bone",
-            size === "lg" ? "text-[30px] sm:text-[44px]" : "text-[19px] sm:text-[22px]"
-          )}
-        >
-          Nepal
-        </span>
-        <span
-          className={clsx(
-            "mt-1 font-mono uppercase tracking-[0.26em] text-ash",
-            size === "lg" ? "text-[10px] sm:text-xs" : "text-[7px] sm:text-[8px]"
-          )}
-        >
-          KTM · Est. 2026
-        </span>
+      <span className={clsx(
+        "flex items-start whitespace-nowrap font-gothic leading-none tracking-[-.035em] text-bone transition-colors group-hover:text-acid",
+        size==="lg"?"text-[58px] sm:text-[84px]":"text-[34px] min-[365px]:text-[39px] sm:text-[47px]"
+      )}>
+        StickyNepal
+        <svg viewBox="0 0 32 32" className="ml-1 mt-[.12em] w-[.3em] fill-acid" aria-hidden="true">
+          <path d="M13 0h6v9l6-6 4 4-6 6h9v6h-9l6 6-4 4-6-6v9h-6v-9l-6 6-4-4 6-6H0v-6h9L3 7l4-4 6 6Z" />
+        </svg>
       </span>
     </Link>
   );

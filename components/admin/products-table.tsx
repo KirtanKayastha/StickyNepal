@@ -19,7 +19,8 @@ import {
 import { clsx } from "clsx";
 import { ArtImage } from "@/components/art-image";
 import { formatNPR } from "@/lib/money";
-import { InventoryModal, type InventoryItem } from "./inventory-manager";
+import { InventoryModal, type InventoryItem, type StockUpdate } from "./inventory-manager";
+import styles from "./products-table.module.css";
 
 export type AdminProductRow = {
   id: string;
@@ -55,12 +56,28 @@ export function ProductsTable({ initialRows, categories }: { initialRows: AdminP
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<AdminProductRow | null>(null);
-  const [stockTarget, setStockTarget] = useState<AdminProductRow | null>(null);
+  const [stockTargetId, setStockTargetId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
   useEffect(() => setRows(initialRows), [initialRows]);
+
+  const stockTarget = rows.find((row) => row.id === stockTargetId);
+
+  function handleStockChanged(stock: StockUpdate) {
+    setRows((previous) => previous.map((row) => {
+      if (!row.inventory.some((item) => item.variantId === stock.variantId)) return row;
+      const inventory = row.inventory.map((item) => item.variantId === stock.variantId ? { ...item, ...stock } : item);
+      return {
+        ...row,
+        inventory,
+        stockTotal: inventory.reduce((sum, item) => sum + item.quantity, 0),
+        lowStockCount: inventory.filter((item) => item.quantity <= item.lowStockThreshold).length,
+        outOfStockCount: inventory.filter((item) => item.quantity === 0).length
+      };
+    }));
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -107,8 +124,7 @@ export function ProductsTable({ initialRows, categories }: { initialRows: AdminP
             Products<span className="text-acid">.</span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-ash">
-            Create, edit, price and stock every item in the store. Prices are entered in NPR and stored as integer
-            paisa.
+            Select Stock to adjust individual options. Prices are in NPR.
           </p>
         </div>
         <Link href="/admin/products/new" className="btn-acid shrink-0 !py-3.5 !text-[14px]">
@@ -186,8 +202,8 @@ export function ProductsTable({ initialRows, categories }: { initialRows: AdminP
       </div>
 
       {/* table */}
-      <div className="mt-4 overflow-x-auto border border-line bg-coal">
-        <table className="w-full min-w-[980px] border-collapse text-left">
+      <div className={`mt-4 overflow-x-auto border border-line bg-coal ${styles.wrapper}`}>
+        <table className={`w-full border-collapse text-left ${styles.table}`}>
           <thead>
             <tr className="border-b border-line bg-[#0D0D0D]">
               {["Product", "Category", "Price (SP / CP, NPR)", "Inventory", "Flags", "Status", ""].map((h) => (
@@ -291,12 +307,12 @@ export function ProductsTable({ initialRows, categories }: { initialRows: AdminP
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setStockTarget(r)}
+                        onClick={() => setStockTargetId(r.id)}
                         aria-label={`Add or remove stock for ${r.name}`}
                         title="Quick stock manager — add / remove stock"
-                        className="flex h-8 w-8 items-center justify-center border border-acid/40 bg-acid/[0.06] text-acid transition-colors hover:bg-acid hover:text-ink"
+                        className="flex h-9 items-center justify-center gap-1.5 border border-acid/40 bg-acid/[0.06] px-2 text-xs font-semibold text-acid transition-colors hover:bg-acid hover:text-ink"
                       >
-                        <Boxes className="h-3.5 w-3.5" />
+                        <Boxes className="h-3.5 w-3.5" /> Stock
                       </button>
                       <Link
                         href={r.href}
@@ -366,7 +382,8 @@ export function ProductsTable({ initialRows, categories }: { initialRows: AdminP
         open={Boolean(stockTarget)}
         productName={stockTarget?.name ?? ""}
         items={stockTarget?.inventory ?? []}
-        onClose={() => setStockTarget(null)}
+        onClose={() => setStockTargetId(null)}
+        onChanged={handleStockChanged}
       />
 
       {/* delete dialog */}

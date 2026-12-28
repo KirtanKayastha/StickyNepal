@@ -2,13 +2,14 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 const BASE = process.argv[2] || "http://localhost:3005";
-const SHOTS = path.join(process.env.TEMP || "C:/Users/User/AppData/Local/Temp", "opencode", "e2e");
+const SHOTS = path.join(os.tmpdir(), "opencode", "e2e");
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const browser = await chromium.launch({
-  executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  executablePath: process.env.CHROME_EXECUTABLE || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true
 });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -104,6 +105,7 @@ try {
     assert(categories[0] === "/shop?category=band-stickers", `Band Stickers should be the first category panel, got ${categories[0]}`);
     assert(await page.locator("#fresh a[aria-label='View Pink Floyd — Prism Sticker']").count(), "Prism Sticker missing from featured grid");
     const freshText = await page.locator("#fresh").innerText();
+    assert(/Rs\.\s?\d/.test(freshText), "featured grid should include items with live prices");
     assert(/Price TBA/i.test(freshText), "featured TBA band stickers should show Price TBA");
     assert(await page.locator("#band-posters").count(), "band posters section missing");
     assert((await page.locator("#band-posters a[href^='/product/']").count()) === 5, "expected 5 band poster cards on homepage");
@@ -176,11 +178,24 @@ try {
     await card.scrollIntoViewIfNeeded();
     const cardText = await card.innerText();
     assert(/Rs\. 70/.test(cardText), `Third Eye card should show Rs. 70, got: ${cardText.slice(0, 80)}`);
-    await card.getByRole("button", { name: /Choose options to add Third Eye to bag/i }).click();
-    const options = await card.locator("select option").allInnerTexts();
+    const trigger = card.getByRole("button", { name: "Choose options to add Third Eye to bag" });
+    const dialog = page.getByRole("dialog", { name: "Third Eye", exact: true });
+    await trigger.click();
+    await dialog.waitFor();
+    const select = dialog.getByLabel("Choose an option");
+    const options = await select.locator("option").allInnerTexts();
     assert(options.length === 2 && options.every((o) => /Rs\. 70/.test(o)), `variant options should show Rs. 70: ${options.join(" | ")}`);
-    await card.getByRole("button", { name: "Add", exact: true }).click();
+    await select.selectOption({ label: "Holographic · Rs. 70" });
+    assert(/Holographic\s+Rs\. 70/.test(await dialog.locator("p[aria-live]").innerText()), "selected finish is missing from the price summary");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(await trigger.evaluate((button) => button === document.activeElement), "closing the picker did not return focus to its opener");
+    await trigger.click();
+    await select.selectOption({ label: "Matte Vinyl · Rs. 70" });
+    await dialog.getByRole("button", { name: "Add to bag", exact: true }).click();
     await page.getByRole("heading", { name: "Your Bag" }).waitFor({ timeout: 6000 });
+    await dialog.waitFor({ state: "hidden" });
+    assert((await apiCart()).items[0].variantLabel === "Matte Vinyl", "quick add put the wrong finish in the bag");
     assert((await page.getByRole("button", { name: /Open shopping bag/ }).getAttribute("aria-label")).includes("1 item"), "cart count not 1");
     await page.keyboard.press("Escape");
     await page.getByRole("heading", { name: "Your Bag" }).waitFor({ state: "hidden" });
@@ -227,23 +242,29 @@ try {
     await page.getByRole("heading", { name: "Your Bag" }).waitFor({ state: "hidden" });
   });
 
-  await step("Gallery zoom / lightbox opens and closes", async () => {
-    await page.getByRole("button", { name: "Open fullscreen preview", exact: true }).click();
-    await page.getByRole("dialog", { name: /fullscreen image viewer/i }).waitFor();
+  await step("Fullscreen gallery supports keyboard navigation, Escape and focus return", async () => {
+    const trigger = page.getByRole("button", { name: "Open fullscreen preview of Third Eye", exact: true });
+    const viewer = page.getByRole("dialog", { name: /fullscreen image viewer/i });
+    await trigger.click();
+    await viewer.getByText("1 / 2", { exact: true }).waitFor();
+    await page.keyboard.press("ArrowRight");
+    await viewer.getByText("2 / 2", { exact: true }).waitFor();
+    await page.keyboard.press("ArrowLeft");
+    await viewer.getByText("1 / 2", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog", { name: /fullscreen image viewer/i }).waitFor({ state: "hidden" });
+    await viewer.waitFor({ state: "hidden" });
+    assert(await trigger.evaluate((button) => button === document.activeElement), "fullscreen gallery did not return focus");
   });
 
   /* ───────── 5. SEARCH ───────── */
   await step("Search overlay opens with '/' and finds band products live", async () => {
     await page.keyboard.press("/");
-    const input = page.locator("#site-search");
+    const dialog = page.getByRole("dialog", { name: "Search StickyNepal" });
+    const input = dialog.locator("#site-search");
     await input.waitFor({ timeout: 4000 });
     await input.fill("band");
-    await page.waitForTimeout(400);
-    const text = await page.locator('[role="dialog"][aria-label="Search StickyNepal"]').innerText();
-    assert(/Pink Floyd/i.test(text), "search results missing Pink Floyd band products");
-    assert(/Price TBA/i.test(text), "search results for TBA band products should show Price TBA");
+    const result = dialog.getByRole("link", { name: /Pink Floyd.*Price TBA/i }).first();
+    await result.waitFor({ timeout: 6000 });
     await page.screenshot({ path: path.join(SHOTS, "search.png") });
     await page.keyboard.press("Escape");
     await input.waitFor({ state: "hidden" });
@@ -256,8 +277,10 @@ try {
     assert((await page.locator("main article").count()) === 5, `expected 5 band posters, got ${await page.locator("main article").count()}`);
     const tbaText = await page.locator("main").innerText();
     assert(/Price TBA/.test(tbaText) && !/Rs\.\s?\d/.test(tbaText), "band posters shop should show Price TBA only");
-    await page.locator("#shop-search").fill("Zine Wall");
-    await page.waitForTimeout(250);
+    const search = page.getByRole("searchbox", { name: "Search products" });
+    await search.pressSequentially("Zine Wall", { delay: 28 });
+    await page.getByText("1 piece", { exact: true }).waitFor();
+    assert(await search.inputValue() === "Zine Wall", "live filtering dropped characters while typing");
     assert((await page.locator("main article").count()) === 1, "search in shop did not narrow to 1");
     assert(page.url().includes("q=Zine+Wall") || page.url().includes("q=Zine%20Wall"), "URL not synced with search");
     await page.getByRole("button", { name: "Clear search" }).click();
@@ -285,6 +308,15 @@ try {
     assert((await page.locator("main article").count()) === 6, `expected 6 band stickers, got ${await page.locator("main article").count()}`);
   });
 
+  await step("Shop availability shows only priced products that can be purchased", async () => {
+    await page.goto(`${BASE}/shop?avail=in-stock`, { waitUntil: "networkidle" });
+    await page.getByText("15 pieces", { exact: true }).waitFor();
+    assert(await page.getByRole("checkbox", { name: "Available to buy" }).isChecked(), "availability filter was not read from the URL");
+    const cards = page.locator("main article");
+    assert(await cards.count() === 15, "available products count is wrong");
+    assert(await cards.getByText(/Price TBA|Sold out/).count() === 0, "availability filter includes an unpurchasable product");
+  });
+
   await step("Shop price sorts: low→high starts at Rs. 70, high→low starts at Rs. 200, TBA items always last", async () => {
     await page.goto(`${BASE}/shop?sort=price-asc`, { waitUntil: "networkidle" });
     assert((await page.locator("#shop-sort").inputValue()) === "price-asc", "price-asc sort not read from URL");
@@ -302,8 +334,9 @@ try {
   /* ───────── 7. PRICE TBA BEHAVIOUR ───────── */
   await step("TBA cards across band stickers, merch, murals, band posters: Price TBA label and no quick-add", async () => {
     for (const [cat, expected] of [["band-stickers", 6], ["merch", 6], ["wallpapers", 4], ["band-posters", 5]]) {
-      await page.goto(`${BASE}/shop?category=${cat}`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}/shop?category=${cat}`, { waitUntil: "domcontentloaded" });
       const cards = page.locator("main article");
+      await cards.first().waitFor();
       const n = await cards.count();
       assert(n === expected, `${cat}: expected ${expected} cards, got ${n}`);
       for (let i = 0; i < n; i++) {
@@ -324,7 +357,7 @@ try {
     assert(/Unofficial fan-made tribute/i.test(body), "unofficial fan-made tribute disclaimer missing");
     assert(/7\.5 cm/i.test(body), "band sticker dimension spec missing");
     assert(/Waterproof/i.test(body) && /Heat-resistant/i.test(body), "durability callouts missing from specs");
-    const strip = await page.locator("div.mt-6.border.border-line:has(ul)").innerText();
+    const strip = await page.locator("[data-product-durability]").innerText();
     assert(/BUILT FOR REAL LIFE/i.test(strip) && /WATERPROOF/i.test(strip) && /HEAT-RESISTANT/i.test(strip) && /ALL-WEATHER/i.test(strip), "durability strip copy missing");
     assert(await page.locator('[data-price-tba="true"]').count(), "Price TBA headline missing");
     assert(await page.locator("[data-tba-panel]").count(), "TBA ask-about panel missing");
@@ -461,8 +494,7 @@ try {
       assert((await page.getByRole("button", { name: /^Add to bag$/i }).count()) === 1, `${slug}: Add to bag missing`);
     }
     await page.goto(`${BASE}/product/total-chaos-poster`, { waitUntil: "networkidle" });
-    const sizeBtn = page.getByRole("button", { name: /12 × 18 in/ }).first();
-    assert(/Rs\. 200/i.test(await sizeBtn.innerText()), "poster option should be labelled Rs. 200");
+    assert(await page.getByText("12 × 18 in", { exact: true }).first().isVisible(), "the fixed poster size should be shown");
     await page.getByRole("button", { name: /^Add to bag$/i }).click();
     await page.getByRole("heading", { name: "Your Bag" }).waitFor({ timeout: 6000 });
     const cart = await poll(apiCart, (c) => c && c.itemCount === 6);
@@ -723,8 +755,107 @@ try {
     await page.waitForTimeout(900);
     const vAfter = (await apiProducts()).find((p) => p.slug === "third-eye").variants.find((v) => v.id === variantId);
     assert(vAfter.lowStockThreshold === nextThreshold && vAfter.lowStock === true, `threshold update failed: ${JSON.stringify(vAfter)}`);
+    assert(vAfter.stock === 7, "threshold edit rewrote the stock count");
     await page.screenshot({ path: path.join(SHOTS, "admin-stock-modal.png") });
     await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("dialog", { name: "Third Eye" }).waitFor({ state: "hidden" });
+    const units = before.stockTotal - matte.stock + 7;
+    assert(await page.getByRole("row").filter({ hasText: "SN-STK-001" }).getByText(`${units} units`, { exact: true }).count() === 1, "product row kept a stale stock total");
+    await page.getByRole("button", { name: "Add or remove stock for Third Eye" }).click();
+    const reopened = page.getByRole("dialog", { name: "Third Eye" }).locator(`[data-variant-id="${variantId}"]`);
+    await reopened.waitFor({ state: "visible" });
+    assert(await reopened.locator("output").innerText() === "7", "reopened modal shows a stale count");
+    assert(await reopened.getByLabel("Alert at").inputValue() === String(nextThreshold), "reopened modal shows a stale threshold");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Third Eye" }).waitFor({ state: "hidden" });
+  });
+
+  await step("Inventory keeps all concurrent additions and isolates threshold, count and product edits", async () => {
+    const product = (await apiProducts()).find((p) => p.slug === "third-eye");
+    const before = product.variants.find((v) => v.label === "Matte Vinyl");
+    const variantId = before.id;
+    const patchStock = (change) => context.request.patch(`${BASE}/api/admin/inventory`, { data: { variantId, ...change } });
+    const stock = async () => (await apiProducts()).find((p) => p.id === product.id).variants.find((v) => v.id === variantId);
+    const checkStock = async (quantity, threshold) => {
+      const current = await stock();
+      assert(current.stock === quantity && current.lowStockThreshold === threshold, `expected stock ${quantity} at alert ${threshold}, saw ${current.stock} at ${current.lowStockThreshold}`);
+    };
+    const change = async (payload, status = 200) => {
+      const res = await patchStock(payload);
+      assert(res.status() === status, `${JSON.stringify(payload)} returned ${res.status()}, expected ${status}`);
+      return res.json();
+    };
+
+    await page.goto(`${BASE}/admin/products/${product.id}`, { waitUntil: "networkidle" });
+    const description = page.locator("#pf-desc");
+    const initialDescription = await description.inputValue();
+    let editSaved = false;
+    try {
+      const newThreshold = before.lowStockThreshold + 2;
+      const additions = 12;
+      const results = await Promise.all([
+        ...Array.from({ length: additions }, () => change({ action: "adjust", quantity: 1 })),
+        change({ action: "threshold", lowStockThreshold: newThreshold })
+      ]);
+      assert(new Set(results.slice(0, additions).map((result) => result.stock.quantity)).size === additions, "concurrent additions returned duplicate stock counts");
+      await checkStock(before.stock + additions, newThreshold);
+
+      await description.fill(`${initialDescription}\n\nInventory QA description edit.`);
+      await page.locator("#product-form").getByRole("button", { name: "Save changes", exact: true }).first().click();
+      await page.waitForURL(/\/admin\/products$/, { timeout: 15000 });
+      editSaved = true;
+      assert((await apiProducts()).find((p) => p.id === product.id).description.includes("Inventory QA description edit."), "product description edit did not persist");
+      await checkStock(before.stock + additions, newThreshold);
+
+      for (const quantity of [0, 1.5, "3", 1_000_001]) await change({ action: "adjust", quantity }, 400);
+      await change({ action: "adjust", quantity: -(before.stock + additions + 1) }, 409);
+      await change({ action: "set", quantity: -1 }, 400);
+      await change({ action: "threshold", lowStockThreshold: 1.5 }, 400);
+      await checkStock(before.stock + additions, newThreshold);
+      await change({ action: "set", quantity: 999_999 });
+      const nearLimit = await Promise.all([
+        patchStock({ action: "adjust", quantity: 1 }),
+        patchStock({ action: "adjust", quantity: 1 })
+      ]);
+      assert(nearLimit.map((res) => res.status()).sort().join(",") === "200,409", "simultaneous additions exceeded the stock limit");
+      await checkStock(1_000_000, newThreshold);
+      await change({ action: "set", quantity: 1 });
+      const lastUnit = await Promise.all([
+        patchStock({ action: "adjust", quantity: -1 }),
+        patchStock({ action: "adjust", quantity: -1 })
+      ]);
+      assert(lastUnit.map((res) => res.status()).sort().join(",") === "200,409", "two removals took the same last unit");
+      await checkStock(0, newThreshold);
+      await change({ action: "set", quantity: 0 });
+      await checkStock(0, newThreshold);
+
+      await page.goto(`${BASE}/admin/inventory`, { waitUntil: "networkidle" });
+      await page.locator("#inventory-search").fill(before.sku);
+      const row = page.locator(`[data-variant-id="${variantId}"]`);
+      await row.getByText("Out of stock", { exact: true }).waitFor();
+      await row.getByLabel("Quantity amount").fill("1.5");
+      assert(await row.getByRole("button", { name: "Add", exact: true }).isDisabled(), "fractional amount was still actionable");
+      const total = page.locator("dl > div").filter({ hasText: "Total units in stock" }).locator("dd").first();
+      const unitsBefore = Number((await total.innerText()).replaceAll(",", ""));
+      await row.getByLabel("Quantity amount").fill("4");
+      await row.getByRole("button", { name: "Add", exact: true }).click();
+      await row.getByText("Added 4", { exact: true }).waitFor();
+      assert(await row.locator("output").innerText() === "4", "saved count did not update in the inventory row");
+      assert(Number((await total.innerText()).replaceAll(",", "")) === unitsBefore + 4, "inventory summary kept a stale total");
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator("#inventory-search").fill(before.sku);
+      assert(await row.locator("output").innerText() === "4", "count did not persist after reload");
+      await checkStock(4, newThreshold);
+    } finally {
+      await change({ action: "set", quantity: before.stock });
+      await change({ action: "threshold", lowStockThreshold: before.lowStockThreshold });
+      if (editSaved) {
+        await page.goto(`${BASE}/admin/products/${product.id}`, { waitUntil: "networkidle" });
+        await description.fill(initialDescription);
+        await page.locator("#product-form").getByRole("button", { name: "Save changes", exact: true }).first().click();
+        await page.waitForURL(/\/admin\/products$/, { timeout: 15000 });
+      }
+    }
   });
 
   await step("Admin inventory page loads with filters and summary", async () => {
@@ -736,6 +867,44 @@ try {
     const text = await page.locator("main").innerText();
     assert(/Tote Bag/i.test(text), "inventory search did not find Tote Bag");
     await page.screenshot({ path: path.join(SHOTS, "admin-inventory.png") });
+  });
+
+  await step("Admin stock can be added and restored at 320px without horizontal scrolling", async () => {
+    const product = (await apiProducts()).find((p) => p.slug === "third-eye");
+    const variant = product.variants.find((v) => v.label === "Matte Vinyl");
+    const mobile = await browser.newContext({
+      viewport: { width: 320, height: 720 },
+      isMobile: true,
+      hasTouch: true,
+      storageState: await context.storageState()
+    });
+    try {
+      const view = await mobile.newPage();
+      await view.goto(`${BASE}/admin/products`, { waitUntil: "networkidle" });
+      await view.locator("#admin-product-search").fill(product.sku);
+      const trigger = view.getByRole("button", { name: "Add or remove stock for Third Eye" });
+      await trigger.tap();
+      const dialog = view.getByRole("dialog", { name: "Third Eye", exact: true });
+      const row = dialog.locator(`[data-variant-id="${variant.id}"]`);
+      const overflow = await view.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert(overflow <= 0, `admin product list overflowed by ${overflow}px`);
+      const controlFits = await row.getByRole("button", { name: "Add", exact: true }).evaluate((button) => {
+        const rect = button.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= window.innerWidth && rect.height >= 40;
+      });
+      assert(controlFits, "stock controls do not fit the narrow viewport");
+      await row.getByLabel("Quantity amount").fill("2");
+      await row.getByRole("button", { name: "Add", exact: true }).tap();
+      await row.getByText("Added 2", { exact: true }).waitFor();
+      assert(await row.locator("output").innerText() === String(variant.stock + 2), "mobile stock count was not updated");
+      await view.screenshot({ path: path.join(SHOTS, "admin-stock-320.png") });
+    } finally {
+      await mobile.close();
+      const restored = await context.request.patch(`${BASE}/api/admin/inventory`, {
+        data: { variantId: variant.id, action: "set", quantity: variant.stock }
+      });
+      assert(restored.ok(), "could not restore stock following the mobile check");
+    }
   });
 
   await step("Admin categories: create and delete a category", async () => {
@@ -824,6 +993,7 @@ try {
     // each row has an order-number link and an "open" arrow link with a unique aria-label
     await page.getByRole("link", { name: `View order ${codOrder.number}` }).click();
     await page.waitForURL(/\/admin\/orders\//, { timeout: 10000 });
+    await page.getByRole("heading", { level: 1, name: codOrder.number, exact: true }).waitFor();
     const detail = (await page.locator("main").innerText()).toLowerCase();
     assert(detail.includes("aayush shrestha") && detail.includes("9800000000"), "customer delivery info missing");
     assert(detail.includes("jhamsikhel"), "delivery address missing");
@@ -839,6 +1009,7 @@ try {
     await page.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
     await page.getByRole("link", { name: `View order ${testOrder.number}` }).click();
     await page.waitForURL(/\/admin\/orders\//, { timeout: 10000 });
+    await page.getByRole("heading", { level: 1, name: testOrder.number, exact: true }).waitFor();
     const testDetail = await page.locator("main").innerText();
     assert(/Delivery address/i.test(testDetail) && /Patan Dhoka/.test(testDetail), "test order delivery address missing in admin");
     assert(/items? to ship/i.test(testDetail), "item-to-ship summary missing in admin");

@@ -159,15 +159,6 @@ export async function getAllActiveProducts(): Promise<ProductDTO[]> {
   return products.map((p) => toProductDTO(p));
 }
 
-export async function getFeaturedProducts(): Promise<ProductDTO[]> {
-  const products = await prisma.product.findMany({
-    where: { status: "ACTIVE", isFeatured: true },
-    include: productInclude,
-    orderBy: { createdAt: "desc" }
-  });
-  return products.map((p) => toProductDTO(p));
-}
-
 export async function getProductBySlug(slug: string): Promise<ProductDTO | null> {
   const product = await prisma.product.findFirst({
     where: { slug, status: "ACTIVE" },
@@ -231,26 +222,4 @@ export function toSearchDTO(p: ProductDTO): SearchProductDTO {
     isBestSeller: p.isBestSeller,
     inStock: p.inStock
   };
-}
-
-// The home grid leads with the flagship line: all six unofficial fan-made band stickers,
-// then drops into the wider catalogue (laptop wrap, Third Eye sticker, merch, murals).
-export const HOME_FEATURED_ORDER = [
-  "pink-floyd-prism-sticker",
-  "pink-floyd-psychedelic-sticker",
-  "pink-floyd-wall-sticker",
-  "pink-floyd-dark-collage-sticker",
-  "pink-floyd-zine-sticker",
-  "pink-floyd-street-sticker",
-  "third-eye-laptop-wrap",
-  "third-eye"
-];
-
-export function orderFeaturedForHome(products: ProductDTO[]): ProductDTO[] {
-  const map = new Map(products.map((p) => [p.slug, p]));
-  const ordered = HOME_FEATURED_ORDER.map((slug) => map.get(slug)).filter(
-    (p): p is ProductDTO => Boolean(p)
-  );
-  const rest = products.filter((p) => !HOME_FEATURED_ORDER.includes(p.slug));
-  return [...ordered, ...rest].slice(0, 8);
 }

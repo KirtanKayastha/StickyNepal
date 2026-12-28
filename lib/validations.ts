@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_LOW_STOCK_THRESHOLD, MAX_STOCK_QUANTITY } from "./inventory-limits";
 import {
   DISTRICTS_BY_PROVINCE,
   ORDER_STATUSES,
@@ -100,8 +101,8 @@ export const productVariantSchema = z.object({
   priceDeltaRupees: z.coerce.number().min(-1000000).max(1000000).default(0),
   // Cost price (CP) per piece for this option. Blank = fall back to the product's CP.
   costRupees: optionalCurrency,
-  stock: z.coerce.number().int().min(0).max(1000000).default(0),
-  lowStockThreshold: z.coerce.number().int().min(0).max(100000).default(5),
+  stock: z.number().int().min(0).max(MAX_STOCK_QUANTITY).optional(),
+  lowStockThreshold: z.number().int().min(0).max(MAX_LOW_STOCK_THRESHOLD).optional(),
   isDefault: z.boolean().default(false)
 });
 

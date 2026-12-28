@@ -1,0 +1,184 @@
+.card {
+  min-width: 0;
+  color: var(--store-copy, #201b20);
+}
+
+.card :is(a, button, select):focus-visible {
+  outline-color: #563774;
+}
+
+.imageLink {
+  display: block;
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #ddd3c6;
+}
+
+.imageLink[data-category="stickers"] { background: #ddd5e0; }
+.imageLink[data-category="band-stickers"] { background: #d6cacd; }
+.imageLink[data-category="badges"] { background: #d5dac8; }
+.imageLink[data-category="band-posters"] { background: #d9cfdf; }
+.imageLink[data-category="merch"] { background: #d4ccd4; }
+
+.primary, .alternate {
+  object-fit: cover;
+  transition: opacity 180ms ease, transform 260ms ease;
+}
+
+.imageLink[data-contain] :is(.primary, .alternate) {
+  object-fit: contain;
+}
+
+.imageLink[data-cutout] .primary {
+  object-fit: contain;
+  padding: 16%;
+  filter: drop-shadow(4px 7px 6px #2920354f);
+}
+
+.imageLink:is([data-category="band-posters"], [data-category="posters"], [data-category="merch"]) .primary {
+  object-fit: contain;
+  padding: 5%;
+}
+
+.alternate { opacity: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .imageLink:hover .primary { transform: scale(1.035); }
+  .imageLink:hover[data-alternate] .primary { opacity: 0; }
+  .imageLink:hover .alternate { opacity: 1; }
+}
+
+.label {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 4px 7px;
+  background: #f5f1e7;
+  color: #211d24;
+  font: 600 9px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.caption {
+  position: relative;
+  padding: 10px 5px 0 0;
+}
+
+.caption:has(.action) { padding-right: 44px; }
+
+.category {
+  color: #5e555d;
+  font: 500 10px/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+
+.caption h3 {
+  margin-top: 4px;
+  font-size: clamp(15px, 1.4vw, 20px);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.caption h3 a:hover { text-decoration: underline; text-underline-offset: .17em; }
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 6px;
+  color: #4d404e;
+  font: 500 11px/1.35 var(--font-mono);
+}
+
+.priceRow del { color: #625a60; }
+.status { color: #6e364b; }
+
+.action {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #b5aab4;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.action:hover:enabled, .action[aria-expanded="true"] {
+  background: #2d2532;
+  color: #f6f0f7;
+}
+
+.action:disabled, .add:disabled { opacity: .55; }
+.arrow { display: none; }
+
+.options {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(400px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 30px);
+  gap: 10px;
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid #b5aab4;
+  background: #f5f0e5;
+  color: #211d24;
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+
+.options[open] { display: grid; grid-template-columns: minmax(0, 1fr); }
+.options::backdrop { background: #211d24a8; }
+.options header, .options p { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.options header { padding-bottom: 10px; border-bottom: 1px solid #b5aab4; }
+.options h4 { font: 400 29px/1.12 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.options header button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #b5aab4; }
+.options p { padding-block: 6px; overflow-wrap: anywhere; }
+.options p strong { flex-shrink: 0; }
+.options label { font-weight: 650; }
+.error { color: #8d2436; }
+
+.options select {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 5px;
+  border: 1px solid #b5aab4;
+  background: #fdf9ef;
+  color: #211d24;
+}
+
+.options option {
+  background: #fdf9ef;
+  color: #211d24;
+}
+
+.add {
+  min-height: 46px;
+  background: #2d2532;
+  color: #f6f0f7;
+  font-weight: 700;
+}
+
+.add:hover:enabled { background: #50365f; }
+
+@media (min-width: 640px) {
+  .caption:has(.action) { padding-right: 54px; }
+  .caption:has(.arrow) { padding-right: 23px; }
+  .action { width: 44px; height: 44px; }
+  .arrow { display: block; position: absolute; right: 0; top: 13px; color: #5e555d; }
+  .add { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary, .alternate, .action { transition: none; }
+  .imageLink:hover .primary { transform: none; }
+}

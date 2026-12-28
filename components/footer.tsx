@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
-import { Logo, LogoMark } from "./logo";
+import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
 import { SITE } from "@/lib/constants";
 
@@ -11,7 +11,7 @@ const shopLinks = [
   { label: "Merch", href: "/shop?category=merch" },
   { label: "Posters", href: "/shop?category=posters" },
   { label: "Band Posters", href: "/shop?category=band-posters" },
-  { label: "Wallpapers", href: "/wallpapers" }
+  { label: "Wall murals", href: "/wallpapers" }
 ];
 
 const exploreLinks = [
@@ -39,49 +39,29 @@ export function Footer() {
     <footer className="relative overflow-hidden border-t border-line bg-[#0A0A0A]">
       {/* Newsletter */}
       <section aria-labelledby="newsletter-heading" className="border-b border-line">
-        <div className="container-x grid gap-10 py-16 lg:grid-cols-12 lg:gap-8 lg:py-24">
-          <div className="lg:col-span-6">
-            <p className="eyebrow mb-5 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-acid" /> Newsletter / No spam, just drops
-            </p>
+        <div className="container-x grid items-center gap-6 py-10 md:grid-cols-2 md:gap-9 lg:py-14">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-ash">Studio newsletter</p>
             <h2
               id="newsletter-heading"
-              className="font-display text-[clamp(3.6rem,8.6vw,8.2rem)] uppercase leading-[0.84] tracking-[0.01em] text-bone"
+              className="mt-3 font-display text-[clamp(2.4rem,4.4vw,4.6rem)] leading-[1.08] text-bone"
             >
-              GET STUCK
-              <span className="text-acid"> IN.</span>
+              New prints &amp; <em className="font-serif text-[1.1em] text-[#e5c7f5]">restocks.</em>
             </h2>
           </div>
-          <div className="flex flex-col justify-end lg:col-span-6 lg:pl-10">
-            <p className="max-w-xl text-[15px] leading-relaxed text-ash sm:text-base">
-              Be the first to know about new drops, exclusive designs, and limited collections. Drop your email and
-              we&apos;ll only shout when it actually matters.
-            </p>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
-          </div>
+          <NewsletterForm />
         </div>
       </section>
 
       {/* Link columns */}
       <section className="border-b border-line">
-        <div className="container-x grid grid-cols-2 gap-x-6 gap-y-12 py-14 md:grid-cols-12">
-          <div className="col-span-2 md:col-span-5">
-            <div className="flex items-center gap-4">
-              <LogoMark size={66} />
-              <div>
-                <Logo />
-              </div>
-            </div>
-            <p className="mt-6 max-w-sm font-serif text-[22px] italic leading-snug text-bone/90">
-              Stick it. Wear it. Live it.
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ash">
-              Independent art and experimental merch, made in Kathmandu for people who refuse to let their surroundings
-              be boring.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="container-x grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:grid-cols-3 lg:grid-cols-12 lg:py-14">
+          <div className="col-span-full lg:col-span-5">
+            <Logo />
+            <address className="mt-3 text-sm not-italic text-bone/80">
+              <a href={`mailto:${SITE.email}`} className="underline underline-offset-4 hover:text-acid">{SITE.email}</a>
+            </address>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -97,27 +77,15 @@ export function Footer() {
             </div>
           </div>
 
-          <FooterColumn title="Shop" links={shopLinks} className="md:col-span-2" />
-          <FooterColumn title="Explore" links={exploreLinks} className="md:col-span-2" />
-          <FooterColumn title="Help" links={helpLinks} className="md:col-span-3" />
+          <FooterColumn title="Shop" links={shopLinks} className="lg:col-span-2" />
+          <FooterColumn title="Explore" links={exploreLinks} className="lg:col-span-3" />
+          <FooterColumn title="Help" links={helpLinks} className="lg:col-span-2" />
         </div>
       </section>
 
-      {/* Giant wordmark */}
-      <div className="pointer-events-none select-none overflow-hidden border-b border-line py-2">
-        <div className="container-x">
-          <p
-            aria-hidden="true"
-            className="whitespace-nowrap font-gothic text-[clamp(4.6rem,16.4vw,16.8rem)] leading-[0.82] text-bone/[0.08]"
-          >
-            StickyNepal
-          </p>
-        </div>
-      </div>
-
       {/* Bottom bar */}
       <div className="container-x flex flex-col gap-3 py-6 font-mono text-[10px] uppercase tracking-[0.16em] text-ash sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-bone/75">© StickyNepal — Made for the creatively restless.</p>
+        <p className="text-bone/75">© StickyNepal</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="h-3 w-3 text-violet" /> Kathmandu, Nepal
@@ -142,13 +110,13 @@ function FooterColumn({
 }) {
   return (
     <div className={className}>
-      <h3 className="mb-5 font-mono text-[10px] uppercase tracking-[0.24em] text-ash">{title}</h3>
-      <ul className="space-y-3">
+      <h3 className="mb-3 font-mono text-[11px] uppercase tracking-widest text-ash">{title}</h3>
+      <ul>
         {links.map((l) => (
           <li key={l.href + l.label}>
             <Link
               href={l.href}
-              className="link-underline font-condensed text-[17px] font-semibold uppercase tracking-[0.08em] text-bone/85 transition-colors hover:text-acid"
+              className="inline-flex min-h-9 items-center text-sm text-bone/85 transition-colors hover:text-acid"
             >
               {l.label}
             </Link>

@@ -183,11 +183,16 @@ export async function updateProduct(id: string, input: ProductInput) {
             isDefault: v.isDefault
           }
         });
-        await tx.inventory.upsert({
-          where: { variantId: v.id },
-          update: { quantity: v.stock, lowStockThreshold: v.lowStockThreshold },
-          create: { variantId: v.id, quantity: v.stock, lowStockThreshold: v.lowStockThreshold }
-        });
+        // Omitted fields are untouched in the editor. A description or price
+        // edit should never restore inventory from an older form snapshot.
+        if (v.stock !== undefined || v.lowStockThreshold !== undefined) {
+          const stock = { quantity: v.stock, lowStockThreshold: v.lowStockThreshold };
+          await tx.inventory.upsert({
+            where: { variantId: v.id },
+            update: stock,
+            create: { variantId: v.id, ...stock }
+          });
+        }
       } else {
         await tx.productVariant.create({
           data: {

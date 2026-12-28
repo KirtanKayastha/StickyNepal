@@ -2,7 +2,6 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowDown,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 import { ArtImage } from "@/components/art-image";
+import { MAX_LOW_STOCK_THRESHOLD, MAX_STOCK_QUANTITY, parseStockCount } from "@/lib/inventory-limits";
 
 export type ProductFormImage = { url: string; alt: string };
 export type ProductFormSpec = { key: string; value: string };
@@ -154,9 +154,9 @@ export function ProductForm({
   initial: ProductFormInitial;
   categories: { id: string; name: string }[];
 }) {
-  const router = useRouter();
   const isEdit = Boolean(initial.id);
   const [form, setForm] = useState<ProductFormInitial>(initial);
+  const [originalVariants] = useState(initial.variants);
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -302,10 +302,12 @@ export function ProductForm({
         const cp = Number(v.costRupees);
         if (!Number.isFinite(cp) || cp < 0) return `Variant ${i + 1}: cost price (CP) must be a valid number, 0 or more — or left blank.`;
       }
-      const stock = Number(v.stock);
-      const thr = Number(v.lowStockThreshold);
-      if (!Number.isInteger(stock) || stock < 0) return `Variant ${i + 1}: stock must be a whole number, 0 or more.`;
-      if (!Number.isInteger(thr) || thr < 0) return `Variant ${i + 1}: low-stock threshold must be a whole number, 0 or more.`;
+      if (parseStockCount(v.stock) === null) {
+        return `Variant ${i + 1} needs a whole stock count from 0 to ${MAX_STOCK_QUANTITY.toLocaleString("en-IN")}.`;
+      }
+      if (parseStockCount(v.lowStockThreshold, MAX_LOW_STOCK_THRESHOLD) === null) {
+        return `Variant ${i + 1} needs a whole alert level from 0 to ${MAX_LOW_STOCK_THRESHOLD.toLocaleString("en-IN")}.`;
+      }
     }
 
     return null;
@@ -345,18 +347,23 @@ export function ProductForm({
       images: f.images
         .filter((i) => i.url.trim())
         .map((i) => ({ url: i.url.trim(), alt: i.alt.trim() || null })),
-      variants: f.variants.map((vr) => ({
-        ...(vr.id ? { id: vr.id } : {}),
-        label: vr.label.trim(),
-        sku: vr.sku.trim(),
-        option1: vr.option1.trim() || null,
-        option2: vr.option2.trim() || null,
-        priceDeltaRupees: Number(vr.priceDeltaRupees || 0),
-        costRupees: vr.costRupees.trim() === "" ? null : Number(vr.costRupees),
-        stock: Math.max(0, Math.floor(Number(vr.stock) || 0)),
-        lowStockThreshold: Math.max(0, Math.floor(Number(vr.lowStockThreshold) || 0)),
-        isDefault: vr.isDefault
-      }))
+      variants: f.variants.map((variant) => {
+        const original = variant.id ? originalVariants.find((item) => item.id === variant.id) : undefined;
+        const stock = Number(variant.stock);
+        const threshold = Number(variant.lowStockThreshold);
+        return {
+          ...(variant.id ? { id: variant.id } : {}),
+          label: variant.label.trim(),
+          sku: variant.sku.trim(),
+          option1: variant.option1.trim() || null,
+          option2: variant.option2.trim() || null,
+          priceDeltaRupees: Number(variant.priceDeltaRupees || 0),
+          costRupees: variant.costRupees.trim() === "" ? null : Number(variant.costRupees),
+          stock: original && stock === Number(original.stock) ? undefined : stock,
+          lowStockThreshold: original && threshold === Number(original.lowStockThreshold) ? undefined : threshold,
+          isDefault: variant.isDefault
+        };
+      })
     };
 
     setSaving(true);
@@ -372,10 +379,11 @@ export function ProductForm({
         setSaving(false);
         return;
       }
-      router.push("/admin/products");
-      router.refresh();
+      // Reload the list from the completed write in one navigation. A push
+      // followed by a refresh can leave the old form stuck on "Saving…".
+      window.location.replace("/admin/products");
     } catch {
-      fail("Network error while saving. Your changes were not saved — please try again.");
+      fail("Connection interrupted. Check the product list before trying again.");
       setSaving(false);
     }
   }
@@ -854,11 +862,11 @@ export function ProductForm({
                   </div>
                   <div>
                     <Label htmlFor={`v-stock-${i}`}>Stock quantity</Label>
-                    <input id={`v-stock-${i}`} type="number" min={0} step={1} value={v.stock} onChange={(e) => updateVariant(i, { stock: e.target.value })} className="field !py-2.5 font-mono !text-[13px]" />
+                    <input id={`v-stock-${i}`} type="number" min={0} max={MAX_STOCK_QUANTITY} step={1} inputMode="numeric" required value={v.stock} onChange={(e) => updateVariant(i, { stock: e.target.value })} className="field !py-2.5 font-mono !text-[13px]" />
                   </div>
                   <div>
                     <Label htmlFor={`v-thr-${i}`}>Low-stock alert at</Label>
-                    <input id={`v-thr-${i}`} type="number" min={0} step={1} value={v.lowStockThreshold} onChange={(e) => updateVariant(i, { lowStockThreshold: e.target.value })} className="field !py-2.5 font-mono !text-[13px]" />
+                    <input id={`v-thr-${i}`} type="number" min={0} max={MAX_LOW_STOCK_THRESHOLD} step={1} inputMode="numeric" required value={v.lowStockThreshold} onChange={(e) => updateVariant(i, { lowStockThreshold: e.target.value })} className="field !py-2.5 font-mono !text-[13px]" />
                   </div>
                 </div>
               </div>

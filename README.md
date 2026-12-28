@@ -2,9 +2,9 @@
 
 > **STICK IT. WEAR IT. LIVE IT.**
 
-A complete, production-structured full-stack e-commerce site for **StickyNepal** — an independent art & merch label from Kathmandu, Nepal. Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Prisma and Zod.
+A full-stack storefront for **StickyNepal**, an independent art and merch label from Kathmandu, Nepal. Built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Three.js, Prisma and Zod.
 
-The design is deliberately underground: black gritty paper, bone typography, acid green punctuation, purple accents, halftone/grain textures, gothic wordmark, oversized editorial type and custom vector artwork for every sample product.
+The homepage pairs a paper-toned layout and oversized type with artwork from the catalogue. Dark category navigation and a purple poster section separate the collections. Shoppers can peel the corner of the lead sticker in Three.js, which loads when they request the preview.
 
 **The catalogue is physical-only**, led by the flagship **Band Stickers** line — six unofficial, fan-made Pink Floyd tribute stickers (matte or holographic). Everything else is tangible too: die-cut stickers, hard enamel badges, tees/hoodies/tote, laptop wraps, art posters, band posters and large-format peel-and-stick **wall murals**.
 
@@ -85,22 +85,22 @@ These come from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in your local `.env`. **Product
 There are no digital products, downloads or licence keys anywhere in the schema, API or UI. "Wallpapers" is the category name for the **physical wall murals**; their product pages live at `/product/[slug]`.
 
 ### Storefront
-- **Homepage** — rotating announcement bar, sticky glass header (Band Stickers in the primary nav), editorial hero collage (portal eye SVG, credited classical bust, stickers, barcode), acid marquee, **seven** distinct category panels led by the full-width Band Stickers flagship panel, "Fresh off the press" asymmetric featured grid (six band stickers first, then the laptop wrap and an original), manifesto with animated celestial eye, **Band Posters** bootleg wall section, "Sticky in the wild" lookbook (including a café wall-mural scene), newsletter footer.
-- **Shop / Collection** (`/shop`) — instant client-side filtering with shareable URL query parameters (`category`, `q`, `sort`, `avail`, `tag`), category counts, search, sort (featured, newest, best sellers, price low→high, price high→low), availability filter, active filter chips, editorial empty state, desktop sidebar + mobile filter drawer.
-- **Product detail** (`/product/[slug]`) — gallery with thumbnail navigation, hover/toggle zoom, fullscreen lightbox (square fit for die-cut art: band stickers, stickers, badges, band posters), variant selection (finish/size/colour+size grouping), stock states, quantity selector, Add to bag, Buy now, **durability strip** for vinyl stickers, laptop wraps and murals (Waterproof · Heat-resistant · All-weather · Indoor + outdoor), specs table, story, care, shipping, size guide for merch, related products, Product + Breadcrumb JSON-LD. Band stickers show the unofficial fan-made tribute note. Products with no selling price yet display **“Price TBA”** (lilac label; JSON-LD `offers` omitted), hide Add to bag / Buy now, and show an **“Ask about this piece”** panel linking to `/contact` and a pre-filled email instead.
+- **Homepage** — sticky header, a stack of original vinyl stickers, an optional Three.js peel, four featured products with current prices, a Band Stickers spotlight and category list, a band poster grid, and a studio note with a custom order link. The peel supports keyboard and touch, respects reduced motion, and falls back to the original artwork when WebGL is unavailable.
+- **Shop / Collection** (`/shop`) has live multiword search, product counts, a category sidebar and a mobile filter drawer. Share a filtered view with the `category`, `q`, `sort`, `avail` and `tag` parameters. “Available to buy” shows priced items with stock. Quick add opens a variant picker when there are multiple options.
+- **Product detail** (`/product/[slug]`) includes thumbnails and a fullscreen gallery with keyboard navigation. Customers can select options, see current prices and availability, add to their bag or go straight to checkout. Details include specifications, care, delivery and related products. Items without a selling price show **Price TBA** and a prefilled enquiry link. The page omits purchase controls and JSON-LD offers for these items.
 - **Cart drawer** — persisted server-side per guest via HTTP-only cookie + database `Cart` / `CartItem`, quantity controls, remove, free-shipping progress, subtotal, shipping estimate, estimated total, empty state. **All prices are recalculated on the server.**
 - **Checkout** (`/checkout`) — Nepal-focused: full name, phone, email, province → district cascade (all 7 provinces / 77 districts), municipality, address, notes. Server-validated with Zod. Shipping calculated by province (flat rate per province, **free over Rs. 2,500**). COD, eSewa, Khalti, Bank Transfer and (local-only) Test Checkout slots. Every order is a physical shipment — COD is always available when enabled.
 - **Order confirmation** (`/order/[orderNumber]?token=…`) — unique order number, private access token, live status tracker, delivery/customer details, physical item count, payment record, totals, COD/bank/test instructions, print receipt. No guessing: order number alone is not enough to view an order.
 - **Wall murals landing** (`/wallpapers`) — dedicated editorial page for the physical peel-and-stick mural range: café wall scene, flat panel previews, sizes, material and weatherproof specs, install steps and links to each mural's product page.
 - **Search overlay** — `/` or `Cmd/Ctrl + K` opens full-screen search, live debounced results, suggested searches, category browse (incl. Band Stickers, Band Posters, Wall Murals), recently viewed products (localStorage), empty state.
 - **Content pages** — About, Contact (mailto composer — opens your email app, no fake backend), FAQs accordion (incl. waterproof / heat / weather answers), Shipping rates, Credits, Account/order help.
-- **Polish** — Framer Motion page/reveal/magnetic interactions, subtle trailing cursor ring on fine pointers, `prefers-reduced-motion` respected globally (`MotionConfig` + CSS), focus-visible outlines, semantic landmarks, skip link, toasts, custom 404/error/loading states.
+- **Accessibility** includes keyboard focus management for dialogs, reduced motion, visible focus indicators, a skip link and live status messages.
 
 ### Admin back office (`/admin`)
 Protected by password-hashed admin account + signed JWT (`jose`) in an HTTP-only, SameSite=Lax cookie; every admin API route re-verifies the session. In production `AUTH_SECRET` must be a real 32+ character random value (the app refuses placeholder/short secrets).
 - **Dashboard** — Total orders, Total revenue (non-cancelled orders — sublabel states it includes COD/test), Products sold (non-cancelled), Pending orders, Low-stock products, recent orders, low-stock watchlist, live payment-method configuration status.
 - **Products** — searchable/filterable list, create, edit, delete; selling price **SP** and admin-only cost price **CP** in NPR (stored as integer paisa), per-variant CP overrides (e.g. badge 58 mm CP Rs. 100 vs 32 mm CP Rs. 50), negative variant price deltas (e.g. 32 mm = base − Rs. 100), compare-at price, **Price TBA** toggle (hides SP, shows “Price TBA” on the storefront and blocks ordering), status (Active/Draft/Archived), Featured / Best seller / New flags, specs, shipping/care copy, multiple images (URL, upload, reorder, alt text), dynamic variants (label, SKU, option 1/2, price delta, cost override, stock, low-stock threshold, default). The Products table shows SP and CP per row (`CP …`) for admins only.
-- **Quick stock manager** — on Products each product has a green boxes icon that opens a stock modal: `−1` / `+1`, **Add** N, **Remove** N, **Set exact**, and editable low-stock alert threshold per variant. Changes save instantly through `PATCH /api/admin/inventory`.
+- **Quick stock manager** — use the stock button on the Products list to add or remove units, set an exact count, or change the low-stock alert for a variant. `PATCH /api/admin/inventory` applies increments and decrements atomically. Count and alert edits save independently, and product forms omit inventory fields that were left unchanged.
 - **Inventory** (`/admin/inventory`) — every variant in one searchable/filterable screen (All / Needs attention / Healthy), total units, low-stock and out-of-stock summaries, same quick add/remove/set controls.
 - **Categories** — create, edit, delete empty categories; slug, kicker, description, accent, sort order. Categories with products cannot be deleted until products are moved.
 - **Orders** — status tabs, search, inline status dropdown, full detail page with customer contact, delivery address, order notes, items to ship, payment record/metadata and status update form. Statuses: `PENDING → CONFIRMED → PROCESSING → SHIPPED → DELIVERED` or `CANCELLED`. Cancelled orders release reserved stock back to inventory.
@@ -142,7 +142,7 @@ Put a Postgres URL in `.env` as `DATABASE_URL` and run `npm run db:seed` (or `db
 
 ### Product durability (waterproof · heat-resistant · weatherproof)
 - **Where it lives in the data:** `prisma/seed.ts` defines shared `VINYL_DURABILITY` specs (`Waterproof`, `Heat-resistant`, `Weatherproof`) spread into every band sticker and sticker, plus equivalent specs on both laptop wraps and all four wall murals. Descriptions for those lines state the same claims.
-- **Where it lives in the UI:** `getDurability()` in `lib/product-display.ts` returns a category-specific `DurabilityInfo` for `band-stickers`, `stickers`, laptop wraps (`merch` + slug containing `laptop-wrap`) and `wallpapers`; `components/product/durability-strip.tsx` renders it beside the buy box. Category panels, category blurbs (`lib/constants.ts`), the manifestos, the featured section intro, the `/wallpapers` landing specs and the FAQ also carry the message.
+- `getDurability()` in `lib/product-display.ts` provides the category-specific information for band stickers, original stickers, laptop wraps and wall murals. `components/product/durability-strip.tsx` renders it in the product details. The category descriptions, wall mural page and FAQ also cover these claims.
 - **Scope is honest:** tees/hoodies/totes (fabric), enamel badges and paper posters do not get the vinyl weather claims. NOTE: if you change the durability copy or specs, re-run `npm run db:seed` (or edit the products in admin on a live store) so the product specs match.
 
 ---
@@ -272,7 +272,7 @@ app/
   globals.css                design tokens, textures, buttons, reduced motion
   sitemap.ts, robots.ts
   (site)/                    storefront group
-    layout.tsx               StoreProvider + announcement/header/footer/cart/search/toasts/cursor
+    layout.tsx               StoreProvider + header/footer/cart/search/toasts
     template.tsx             page transition
     page.tsx                 homepage
     shop/, product/[slug]/, wallpapers/ (mural landing)
@@ -290,7 +290,7 @@ app/
     auth/login, auth/logout, cart, products, products/[id], categories, categories/[id],
     orders, orders/[id], admin/upload, admin/inventory, health, search, newsletter
 components/
-  home/ (hero, marquee-band, category-panels, featured-products, manifesto, band-posters, wild-showcase)
+  home/ (hero, sticker-peel, sticker-peel-scene, featured-products, category-panels, band-posters, studio-note)
   product/ (product-gallery, product-purchase, durability-strip, recently-viewed)
   shop/ (shop-client)
   checkout/ (checkout-client)
@@ -300,7 +300,7 @@ components/
   cart-drawer, search-overlay, header, footer, product-card, store-provider, …
 lib/
   db, auth, cart, orders, products, shipping, money, validations, storage, admin-products,
-  product-display (contain-fit + durability metadata), payments/{types,adapters,index}, constants, types
+  cutouts, inventory-limits, product-display, payments/{types,adapters,index}, constants, types
 prisma/
   schema.prisma              canonical schema (SQLite provider, works for both engines)
   seed.ts                    7 categories, 37 physical products (SP/CP/TBA pricing), admin; if-empty + strict modes for deploys
@@ -308,10 +308,12 @@ prisma/
 scripts/
   db-run.mjs                 provider-aware Prisma helper (generate / push / seed / reset / deploy)
   generate-art.mjs, art/*.mjs   original SVG/PNG generator (incl. band-stickers.mjs, wallpapers.mjs)
+  product-textures.mjs       generates transparent WebP cutouts from the original product art
   qa-shot.mjs                screenshot + console/overflow checker (local Chrome)
+  qa-peel.mjs                responsive homepage and Three.js interaction checks (local Chrome)
   e2e.mjs                    full Playwright end-to-end QA script (local Chrome)
 public/
-  art/products, art/band-stickers, art/wallpapers, art/band-posters, art/brand, og/, uploads/
+  art/products, art/band-stickers, art/wallpapers, art/band-posters, art/brand, art/cutouts, og/, uploads/
 render.yaml                  Render Blueprint (web service + Postgres)
 .github/workflows/ci.yml     GitHub Actions: typecheck + build on SQLite
 ```
@@ -330,14 +332,23 @@ npm run build            # production build (Prisma client generated for the act
 
 GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci` → `npm run db:seed` (SQLite) → `npm run typecheck` → `npm run build` on every push to `main` and every pull request.
 
+Use a disposable database when running the end-to-end suite. It creates test orders and changes inventory. To check the homepage and peel without touching stock, run `node scripts/qa-peel.mjs http://localhost:3005`. It checks small and large viewports, keyboard and pointer controls, reduced motion, and fallback behavior when WebGL is disabled or lost.
+
 An end-to-end Playwright script (`scripts/e2e.mjs`) covers 30+ flows: home (Band Stickers flagship panel first, featured band stickers, 5 band posters with “Price TBA”), quick add picker, single-sticker variant add + cart persistence (Rs. 70 matte/holographic), lightbox, live search, shop filters/URL sync/empty state (37 products, Band Stickers = 6), **Price TBA** behaviour (cards show “Price TBA” and no quick-add; band sticker, mural, band poster, wrap, merch and sticker-sheet pages show the TBA panel, no Add to bag, and `POST /api/cart` is rejected with 409), **priced lines**: badges 58 mm Rs. 200 / 32 mm Rs. 100 (with negative delta), posters 12 × 18 in Rs. 200, **public `/api/products` never exposes CP**, **wall murals** landing (physical, TBA, two-panel variant, legacy download route returns 404), **laptop wrap** page (sizes, durability strip, no digital wording), COD checkout (paid shipping under Rs. 2,500), free-shipping threshold + physical-only Test-payment checkout (cart built from badges/posters), admin protection, login, dashboard, products table shows CP and “Price TBA”, quick stock add/remove/set/threshold, inventory page, categories create/delete, product create with stock (incl. CP + TBA edit) + image upload API (non-image rejected) + delete, order detail + inline status update, newsletter, mobile 390px overflow/nav/filter drawer/band sticker page, info pages, sitemap/robots (band stickers, band posters, murals, wraps; no legacy routes). It needs Google Chrome installed locally and `PAYMENT_TEST_MODE=true` + `PAYMENT_TEST_ALLOW_IN_PRODUCTION=true` in `.env` (as shipped in the local `.env`):
 
 ```bash
 npm run build
 npx next start -p 3005          # in one terminal
 node scripts/e2e.mjs http://localhost:3005   # in another (uses local Chrome via playwright-core)
-npm run db:seed                 # reset demo data afterwards (the run creates orders and edits stock)
 ```
+
+### Design references
+
+- [Vercel Commerce](https://github.com/vercel/commerce) informed the shopping hierarchy and product cards.
+- [Sticker Forge](https://github.com/CatsJuice/sticker-forge) informed the peel interaction.
+- [Codrops Atmospheric Depth Gallery](https://github.com/houmahani/codrops-depth-gallery) informed the layering of the hero artwork.
+
+The storefront uses StickyNepal’s existing product artwork and a custom Three.js scene.
 
 To check Render's production mode locally (`NODE_ENV=production`, sqlite, test checkout off, real secret), run with your own `.env` values: `npm run build && npm start` — the local `.env` has a random `AUTH_SECRET` and the two test flags enabled for this.
 

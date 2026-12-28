@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useStore } from "./store-provider";
+import { useDialogFocus } from "./use-dialog-focus";
 import { ArtImage } from "./art-image";
 import { LogoMark } from "./logo";
 import { formatNPR } from "@/lib/money";
@@ -21,7 +22,7 @@ export function CartDrawer() {
     lowStockNotice,
     clearLowStockNotice
   } = useStore();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialog = useDialogFocus(cartOpen);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -29,11 +30,7 @@ export function CartDrawer() {
       if (e.key === "Escape") setCartOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    const t = setTimeout(() => closeRef.current?.focus(), 80);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      clearTimeout(t);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [cartOpen, setCartOpen]);
 
   useEffect(() => {
@@ -52,7 +49,7 @@ export function CartDrawer() {
   return (
     <AnimatePresence>
       {cartOpen && (
-        <div className="fixed inset-0 z-[130]" role="dialog" aria-modal="true" aria-label="Shopping bag">
+        <div ref={dialog} className="fixed inset-0 z-[130]" role="dialog" aria-modal="true" aria-label="Shopping bag">
           <motion.button
             type="button"
             aria-label="Close shopping bag"
@@ -82,7 +79,7 @@ export function CartDrawer() {
                 </span>
               </div>
               <button
-                ref={closeRef}
+                data-initial-focus
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Close shopping bag"

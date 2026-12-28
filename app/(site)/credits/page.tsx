@@ -55,12 +55,12 @@ export default function CreditsPage() {
             </div>
 
             <div className="border border-line bg-coal p-6 sm:p-8">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-acid">02 / Hero photograph</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-acid">02 / Studio photograph</p>
               <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3rem)] uppercase leading-[0.92] text-bone">
                 Michelangelo&apos;s David (detail)
               </h2>
               <p className="mt-4 text-[15px] leading-[1.8] text-bone/80">
-                The hero collage includes a cropped detail photograph of Michelangelo&apos;s <em>David</em>:
+                The studio page includes a cropped detail photograph of Michelangelo&apos;s <em>David</em>.
               </p>
               <ul className="mt-4 space-y-2 border-l-2 border-violet pl-4 text-[14px] leading-relaxed text-ash">
                 <li>
@@ -77,7 +77,7 @@ export default function CreditsPage() {
                 </li>
                 <li>
                   <span className="text-bone/85">Changes made:</span> cropped, desaturated, contrast-adjusted and
-                  composited with texture overlays for the hero collage.
+                  composited with texture overlays for the site.
                 </li>
               </ul>
               <div className="mt-5 flex flex-wrap gap-4">
@@ -129,7 +129,7 @@ export default function CreditsPage() {
                   <span className="text-bone/85">Lucide Icons</span> — interface icons, ISC licence.
                 </li>
                 <li>
-                  <span className="text-bone/85">Next.js, React, Tailwind CSS, Framer Motion, Prisma, Zod</span> — open
+                  <span className="text-bone/85">Three.js, Next.js, React, Tailwind CSS, Framer Motion, Prisma, Zod</span> — open
                   source software used to build this store.
                 </li>
                 <li>

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -10,6 +9,7 @@ import {
   Check,
   Loader2,
   Minus,
+  PackageCheck,
   Plus,
   Save,
   Search,
@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 import { ArtImage } from "@/components/art-image";
+import { useDialogFocus } from "@/components/use-dialog-focus";
+import { MAX_LOW_STOCK_THRESHOLD, MAX_STOCK_QUANTITY, parseStockCount } from "@/lib/inventory-limits";
 
 export type InventoryItem = {
   variantId: string;
@@ -30,7 +32,11 @@ export type InventoryItem = {
   lowStockThreshold: number;
 };
 
-type Action = "adjust" | "set" | "threshold";
+export type StockUpdate = Pick<InventoryItem, "variantId" | "quantity" | "lowStockThreshold">;
+type StockChange =
+  | { action: "adjust" | "set"; quantity: number }
+  | { action: "threshold"; lowStockThreshold: number };
+type Control = "plus" | "minus" | "add" | "remove" | "set" | "threshold";
 
 function stockState(qty: number, threshold: number) {
   if (qty <= 0) return { label: "Out of stock", cls: "border-[#ff8f7a]/50 bg-[#ff8f7a]/10 text-[#ff8f7a]" };
@@ -43,62 +49,52 @@ function InventoryRow({
   onChanged
 }: {
   item: InventoryItem;
-  onChanged: (variantId: string, quantity: number, threshold: number) => void;
+  onChanged: (stock: StockUpdate) => void;
 }) {
-  const [qty, setQty] = useState(item.quantity);
-  const [threshold, setThreshold] = useState(item.lowStockThreshold);
+  const { quantity: qty, lowStockThreshold: threshold } = item;
+  const [thresholdDraft, setThresholdDraft] = useState<string | null>(null);
   const [amount, setAmount] = useState("1");
-  const [busy, setBusy] = useState<Action | "quick" | null>(null);
+  const [busy, setBusy] = useState<Control | null>(null);
+  const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
-  useEffect(() => {
-    setQty(item.quantity);
-    setThreshold(item.lowStockThreshold);
-  }, [item.quantity, item.lowStockThreshold]);
-
-  async function update(action: Action, quantity: number, nextThreshold?: number, label?: string) {
-    if (busy) return;
-    setBusy(action === "adjust" && Math.abs(quantity) === 1 ? "quick" : action);
+  async function update(control: Control, change: StockChange, label: string) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(control);
     setError(null);
     setSaved(null);
     try {
       const res = await fetch("/api/admin/inventory", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          variantId: item.variantId,
-          action,
-          quantity,
-          lowStockThreshold: nextThreshold
-        })
+        body: JSON.stringify({ variantId: item.variantId, ...change })
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
-        stock?: { quantity: number; lowStockThreshold: number };
+        stock?: StockUpdate;
       };
       if (!res.ok || !data.ok || !data.stock) {
         setError(data.error || "Could not update stock.");
         return;
       }
-      setQty(data.stock.quantity);
-      setThreshold(data.stock.lowStockThreshold);
-      setSaved(label || "Stock updated");
-      onChanged(item.variantId, data.stock.quantity, data.stock.lowStockThreshold);
+      if (change.action === "threshold") setThresholdDraft(null);
+      setSaved(label);
+      onChanged(data.stock);
     } catch {
-      setError("Network error. Stock was not updated.");
+      setError("Connection interrupted. Refresh to check the current count before retrying.");
     } finally {
+      inFlight.current = false;
       setBusy(null);
     }
   }
 
-  function parsedAmount() {
-    const n = Number(amount);
-    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) return null;
-    return n;
-  }
-
+  const count = parseStockCount(amount);
+  const alertLevel = thresholdDraft === null ? threshold : parseStockCount(thresholdDraft, MAX_LOW_STOCK_THRESHOLD);
+  const canAdd = count !== null && count > 0 && count <= MAX_STOCK_QUANTITY - qty;
+  const canRemove = count !== null && count > 0 && count <= qty;
   const state = stockState(qty, threshold);
 
   return (
@@ -124,7 +120,7 @@ function InventoryRow({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex max-w-full flex-wrap items-center justify-between gap-2 max-sm:w-full">
           <span className={`inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[8px] font-bold uppercase tracking-[0.12em] ${state.cls}`}>
             {qty <= threshold && <AlertTriangle className="h-3 w-3" />}
             {state.label}
@@ -132,79 +128,79 @@ function InventoryRow({
           <div className="flex items-stretch border border-line">
             <button
               type="button"
-              onClick={() => update("adjust", -1, undefined, "Removed 1")}
+              onClick={() => update("minus", { action: "adjust", quantity: -1 }, "Removed 1")}
               disabled={Boolean(busy) || qty <= 0}
               aria-label={`Remove 1 from ${item.productName} ${item.variantLabel}`}
               className="flex h-11 w-11 items-center justify-center text-bone transition-colors hover:bg-[#ff8f7a] hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-bone"
             >
-              {busy === "quick" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Minus className="h-4 w-4" />}
+              {busy === "minus" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Minus className="h-4 w-4" />}
             </button>
-            <span className="flex min-w-[64px] items-center justify-center border-x border-line px-3 font-mono text-[18px] font-bold text-bone">
+            <output aria-label="Units in stock" className="flex min-w-[52px] items-center justify-center border-x border-line px-1.5 font-mono text-[16px] font-bold text-bone sm:min-w-[64px] sm:px-3 sm:text-[18px]">
               {qty}
-            </span>
+            </output>
             <button
               type="button"
-              onClick={() => update("adjust", 1, undefined, "Added 1")}
-              disabled={Boolean(busy)}
+              onClick={() => update("plus", { action: "adjust", quantity: 1 }, "Added 1")}
+              disabled={Boolean(busy) || qty >= MAX_STOCK_QUANTITY}
               aria-label={`Add 1 to ${item.productName} ${item.variantLabel}`}
               className="flex h-11 w-11 items-center justify-center text-bone transition-colors hover:bg-acid hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
             >
-              {busy === "quick" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {busy === "plus" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             </button>
           </div>
         </div>
       </div>
 
       {/* Bulk controls */}
-      <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
-        <label htmlFor={`amt-${item.variantId}`} className="sr-only">
+      <div className="mt-3.5 grid grid-cols-3 items-center gap-1.5 border-t border-line/70 pt-3.5 sm:flex sm:flex-wrap sm:gap-2">
+        <label htmlFor={`amt-${item.variantId}`} className="col-span-1 font-mono text-[10px] uppercase tracking-wider text-ash sm:sr-only">
           Quantity amount
         </label>
         <input
           id={`amt-${item.variantId}`}
           type="number"
           min={0}
+          max={MAX_STOCK_QUANTITY}
           step={1}
           inputMode="numeric"
           value={amount}
+          disabled={Boolean(busy)}
+          aria-invalid={amount !== "" && count === null}
           onChange={(e) => setAmount(e.target.value)}
-          className="field !w-[74px] !px-2.5 !py-2 text-center font-mono !text-[12px]"
+          className="field qty-input col-span-2 h-11 min-w-0 !px-1.5 !py-2 text-center font-mono !text-[16px] sm:h-9 sm:!w-[90px] sm:!text-[13px]"
         />
         <button
           type="button"
-          disabled={Boolean(busy) || parsedAmount() === null}
+          disabled={Boolean(busy) || !canAdd}
           onClick={() => {
-            const n = parsedAmount();
-            if (n !== null) update("adjust", n, undefined, `Added ${n}`);
+            if (canAdd) update("add", { action: "adjust", quantity: count }, `Added ${count}`);
           }}
-          className="inline-flex h-9 items-center gap-1.5 border border-acid/50 bg-acid/10 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-acid transition-colors hover:bg-acid hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 items-center justify-center gap-1 border border-acid/50 bg-acid/10 px-1 font-mono text-[10px] font-bold uppercase text-acid transition-colors hover:bg-acid hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:px-3"
         >
-          {busy === "adjust" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Add
+          {busy === "add" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Add
         </button>
         <button
           type="button"
-          disabled={Boolean(busy) || parsedAmount() === null || parsedAmount() === 0}
+          disabled={Boolean(busy) || !canRemove}
           onClick={() => {
-            const n = parsedAmount();
-            if (n !== null) update("adjust", -Math.abs(n), undefined, `Removed ${n}`);
+            if (canRemove) update("remove", { action: "adjust", quantity: -count }, `Removed ${count}`);
           }}
-          className="inline-flex h-9 items-center gap-1.5 border border-line px-3 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-bone/80 transition-colors hover:border-[#ff8f7a]/60 hover:text-[#ff8f7a] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 items-center justify-center gap-1 border border-line px-1 font-mono text-[10px] font-bold uppercase text-bone/90 transition-colors hover:border-[#ff8f7a]/60 hover:text-[#ff8f7a] disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:px-3"
         >
-          <Minus className="h-3.5 w-3.5" /> Remove
+          {busy === "remove" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Minus className="h-3.5 w-3.5" />} Remove
         </button>
         <button
           type="button"
-          disabled={Boolean(busy) || parsedAmount() === null}
+          disabled={Boolean(busy) || count === null || count === qty}
           onClick={() => {
-            const n = parsedAmount();
-            if (n !== null) update("set", n, undefined, `Stock set to ${n}`);
+            if (count !== null) update("set", { action: "set", quantity: count }, `Stock set to ${count}`);
           }}
-          className="inline-flex h-9 items-center gap-1.5 border border-line px-3 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-bone/80 transition-colors hover:border-acid hover:text-acid disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 items-center justify-center gap-1 border border-line px-1 font-mono text-[10px] font-bold uppercase text-bone/90 transition-colors hover:border-acid hover:text-acid disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:px-3"
         >
           {busy === "set" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Set exact
         </button>
 
-        <span className="ml-auto inline-flex items-center gap-1.5">
+        <span className="col-span-3 inline-flex items-center gap-1.5 max-sm:mt-2 sm:ml-auto">
           <label htmlFor={`thr-${item.variantId}`} className="font-mono text-[9px] uppercase tracking-[0.12em] text-ash">
             Alert at
           </label>
@@ -212,24 +208,36 @@ function InventoryRow({
             id={`thr-${item.variantId}`}
             type="number"
             min={0}
+            max={MAX_LOW_STOCK_THRESHOLD}
             step={1}
-            value={threshold}
-            onChange={(e) => setThreshold(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-            className="field !w-[62px] !px-2 !py-2 text-center font-mono !text-[11px]"
+            inputMode="numeric"
+            value={thresholdDraft ?? String(threshold)}
+            disabled={Boolean(busy)}
+            aria-invalid={alertLevel === null}
+            onChange={(e) => setThresholdDraft(e.target.value)}
+            className="field qty-input h-11 min-w-0 flex-1 !px-1 !py-2 text-center font-mono !text-[16px] sm:h-9 sm:!w-[72px] sm:flex-none sm:!text-[13px]"
           />
           <button
             type="button"
-            disabled={Boolean(busy) || threshold === item.lowStockThreshold}
-            onClick={() => update("threshold", qty, threshold, "Alert threshold updated")}
+            disabled={Boolean(busy) || alertLevel === null || alertLevel === threshold}
+            onClick={() => {
+              if (alertLevel !== null) update("threshold", { action: "threshold", lowStockThreshold: alertLevel }, "Alert threshold updated");
+            }}
             aria-label={`Save low-stock threshold for ${item.productName} ${item.variantLabel}`}
             title="Save low-stock threshold"
-            className="flex h-9 w-9 items-center justify-center border border-line text-bone/80 transition-colors hover:border-acid hover:text-acid disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-bone/80 transition-colors hover:border-acid hover:text-acid disabled:cursor-not-allowed disabled:opacity-30 sm:h-9 sm:w-9"
           >
             {busy === "threshold" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           </button>
         </span>
       </div>
 
+      {amount !== "" && count === null && (
+        <p className="field-error">Enter a whole number from 0 to {MAX_STOCK_QUANTITY.toLocaleString("en-IN")}.</p>
+      )}
+      {alertLevel === null && (
+        <p className="field-error">Enter an alert level from 0 to {MAX_LOW_STOCK_THRESHOLD.toLocaleString("en-IN")}.</p>
+      )}
       {(saved || error) && (
         <p
           className={clsx(
@@ -248,25 +256,23 @@ function InventoryRow({
 
 export function InventoryManager({
   initialItems,
-  showFilters = false
+  showFilters = false,
+  onChanged
 }: {
   initialItems: InventoryItem[];
   showFilters?: boolean;
+  onChanged?: (stock: StockUpdate) => void;
 }) {
-  const router = useRouter();
-  const [items, setItems] = useState(initialItems);
+  const [adjusted, setAdjusted] = useState(initialItems);
+  const items = onChanged ? initialItems : adjusted;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "attention" | "healthy">("all");
 
-  useEffect(() => setItems(initialItems), [initialItems]);
+  useEffect(() => setAdjusted(initialItems), [initialItems]);
 
-  function handleChanged(variantId: string, quantity: number, threshold: number) {
-    setItems((prev) =>
-      prev.map((it) =>
-        it.variantId === variantId ? { ...it, quantity, lowStockThreshold: threshold } : it
-      )
-    );
-    router.refresh();
+  function handleChanged(stock: StockUpdate) {
+    if (onChanged) onChanged(stock);
+    else setAdjusted((prev) => prev.map((item) => item.variantId === stock.variantId ? { ...item, ...stock } : item));
   }
 
   const filtered = useMemo(() => {
@@ -290,6 +296,12 @@ export function InventoryManager({
   return (
     <div>
       {showFilters && (
+        <>
+          <InventorySummary items={items} outCount={outCount} lowCount={attentionCount - outCount} />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-mono text-[11px] uppercase tracking-wider text-bone">Variant stock manager</h2>
+            <p className="font-mono text-[10px] text-ash">− / + for single units. Enter an amount for a larger change.</p>
+          </div>
         <div className="mb-4 flex flex-col gap-3 border border-line bg-coal p-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <label htmlFor="inventory-search" className="sr-only">
@@ -327,6 +339,7 @@ export function InventoryManager({
             ))}
           </div>
         </div>
+        </>
       )}
 
       {filtered.length === 0 ? (
@@ -359,17 +372,47 @@ export function InventoryManager({
   );
 }
 
+function InventorySummary({ items, outCount, lowCount }: { items: InventoryItem[]; outCount: number; lowCount: number }) {
+  const stats = [
+    { label: "Total units in stock", value: items.reduce((sum, item) => sum + item.quantity, 0), note: `${items.length} variants tracked`, icon: Boxes, accent: "text-bone" },
+    { label: "Low stock", value: lowCount, note: "At or below alert threshold", icon: AlertTriangle, accent: lowCount > 0 ? "text-[#ffb37a]" : "text-acid" },
+    { label: "Out of stock", value: outCount, note: outCount > 0 ? "Restock or hide from store" : "Nothing is sold out", icon: PackageCheck, accent: outCount > 0 ? "text-[#ff8f7a]" : "text-acid" }
+  ];
+  return (
+    <dl className="mb-7 grid gap-3 sm:grid-cols-3">
+      {stats.map(({ label, value, note, icon: Icon, accent }) => (
+        <div key={label} className="border border-line bg-coal p-5">
+          <dt className="flex items-start justify-between gap-3 font-mono text-[10px] uppercase tracking-wider text-ash">
+            {label} <Icon className={`h-4 w-4 ${accent}`} aria-hidden="true" />
+          </dt>
+          <dd className={`mt-3 font-display text-[clamp(2rem,3vw,2.6rem)] leading-none ${accent}`}>{value.toLocaleString("en-IN")}</dd>
+          <dd className="mt-2.5 font-mono text-[10px] text-ash">{note}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function InventoryModal({
   open,
   productName,
   items,
-  onClose
+  onClose,
+  onChanged
 }: {
   open: boolean;
   productName: string;
   items: InventoryItem[];
   onClose: () => void;
+  onChanged: (stock: StockUpdate) => void;
 }) {
+  const dialog = useDialogFocus(open);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -382,7 +425,7 @@ export function InventoryModal({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[155] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="inventory-modal-title">
+        <div className="fixed inset-0 z-[155] flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="inventory-modal-title">
           <motion.button
             type="button"
             aria-label="Close stock manager"
@@ -394,34 +437,35 @@ export function InventoryModal({
             tabIndex={-1}
           />
           <motion.div
+            ref={dialog}
             initial={{ opacity: 0, y: 18, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex max-h-[88vh] w-full max-w-2xl flex-col border border-line bg-[#111] shadow-2xl"
+            className="relative flex max-h-[calc(100dvh-16px)] w-full max-w-2xl flex-col border border-line bg-[#111] shadow-2xl sm:max-h-[92dvh]"
           >
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
-              <div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-acid">Quick stock manager</p>
                 <h2 id="inventory-modal-title" className="mt-1 font-display text-[28px] uppercase leading-none text-bone">
                   {productName}
                 </h2>
                 <p className="mt-2 text-[12px] leading-relaxed text-ash">
-                  Use − / + for single units, or enter an amount to add, remove or set exact stock. Changes save
-                  immediately.
+                  Use − / + for one unit. Stock changes save immediately.
                 </p>
               </div>
               <button
                 type="button"
+                data-initial-focus
                 onClick={onClose}
                 aria-label="Close stock manager"
-                className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-bone transition-colors hover:border-acid hover:text-acid"
+                className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-bone transition-colors hover:border-acid hover:text-acid"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="overflow-y-auto p-4 sm:p-5">
-              <InventoryManager initialItems={items} />
+            <div className="overflow-y-auto overscroll-contain p-2.5 sm:p-5">
+              <InventoryManager initialItems={items} onChanged={onChanged} />
             </div>
             <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-6">
               <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-ash/70">

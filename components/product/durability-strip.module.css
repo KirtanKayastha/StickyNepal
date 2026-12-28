@@ -1,0 +1,14 @@
+.strip { margin-top: 24px; }
+.strip h3 {
+  padding-bottom: 10px;
+  color: var(--accent);
+  font: 600 11px/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.strip ul { display: grid; column-gap: 18px; }
+.strip li { padding-block: 12px; border-top: 1px solid var(--rule); }
+.strip li p { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.strip li p svg { flex: none; color: var(--accent); }
+.strip li small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (min-width: 540px) { .strip ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

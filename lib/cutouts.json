@@ -1,0 +1,19 @@
+{
+  "third-eye":           [146, 138, 716, 716, 62, -4],
+  "total-chaos":         [128, 140, 744, 704, 22, 2.5],
+  "lost-in-space":       [140, 146, 720, 708, 74, 3],
+  "mind-control":        [122, 118, 756, 756, 378, -5],
+  "no-signal":           [126, 142, 748, 716, 38, 1.8],
+  "stay-weird":          [138, 150, 724, 700, 48, -2.5],
+  "chaos-club":          [158, 156, 684, 684, 342, -4],
+  "no-rules":            [158, 156, 684, 684, 342, 4],
+  "alien-society":       [158, 156, 684, 684, 342, -3],
+  "anti-social":         [158, 156, 684, 684, 342, 3],
+  "space-cadet":         [158, 156, 684, 684, 342, -4],
+  "pink-floyd-prism-sticker":       [192, 192, 616, 616, 308, -5, 470],
+  "pink-floyd-psychedelic-sticker": [208, 104, 584, 700, 30, -4, 460],
+  "pink-floyd-wall-sticker":        [190, 148, 620, 624, 26, -4, 460],
+  "pink-floyd-dark-collage-sticker":[190, 96, 620, 720, 30, 3, 460],
+  "pink-floyd-zine-sticker":        [208, 104, 584, 700, 18, -3, 460],
+  "pink-floyd-street-sticker":      [222, 96, 556, 716, 20, 3, 460]
+}

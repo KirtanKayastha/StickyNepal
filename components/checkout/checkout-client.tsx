@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -86,7 +85,6 @@ function validateForm(form: FormState): FieldErrors {
 }
 
 export function CheckoutClient({ methods }: { methods: PaymentMethodPublic[] }) {
-  const router = useRouter();
   const { cart, cartLoading, setCartOpen, refreshCart, notify } = useStore();
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -191,11 +189,12 @@ export function CheckoutClient({ methods }: { methods: PaymentMethodPublic[] }) 
         setSubmitting(false);
         return;
       }
-      // Refresh cart state (server cleared the bag) before navigating.
-      await refreshCart();
-      router.push(`/order/${data.orderNumber}?token=${data.accessToken}`);
+      // The order has already cleared the server cart. Open the receipt
+      // directly so a cart refresh cannot strand the customer on an empty bag.
+      const orderPath = `/order/${encodeURIComponent(data.orderNumber)}`;
+      window.location.replace(`${orderPath}?token=${encodeURIComponent(data.accessToken)}`);
     } catch {
-      const msg = "Network error. Nothing was charged — check your connection and try again.";
+      const msg = "Connection interrupted. Check your bag and contact us if it is empty before placing another order.";
       setApiError(msg);
       notify(msg, "error");
       setSubmitting(false);

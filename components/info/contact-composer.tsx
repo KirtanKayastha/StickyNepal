@@ -20,7 +20,7 @@ export function ContactComposer() {
     const qTopic = params.get("topic");
     const qSubject = params.get("subject");
     if (qTopic && TOPICS.includes(qTopic)) setTopic(qTopic);
-    if (qSubject) setMessage((prev) => (prev ? prev : `Hi StickyNepal,\n\nI'd like to ask about: ${qSubject}\n\n`));
+    if (qSubject) setMessage((prev) => (prev ? prev : qSubject.startsWith("Hi StickyNepal,") ? qSubject : `I’d like to ask about ${qSubject}.`));
   }, []);
 
   function onSubmit(e: FormEvent) {
@@ -33,14 +33,15 @@ export function ContactComposer() {
     if (Object.keys(errs).length > 0) return;
 
     const subject = `[${topic}] — ${name.trim()}`;
-    const body = `Hi StickyNepal,\n\n${message.trim()}\n\n—\n${name.trim()}\n${email.trim()}\nTopic: ${topic}`;
+    const greeting = message.trim().startsWith("Hi StickyNepal,") ? "" : "Hi StickyNepal,\n\n";
+    const body = `${greeting}${message.trim()}\n\n—\n${name.trim()}\n${email.trim()}\nTopic: ${topic}`;
     const href = `mailto:hello@stickynepal.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
     window.location.href = href;
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="border border-line bg-coal p-5 sm:p-7">
+    <form id="write" onSubmit={onSubmit} noValidate className="border border-line bg-coal p-5 sm:p-7">
       <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-acid">Message composer</p>

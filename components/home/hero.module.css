@@ -1,0 +1,338 @@
+.hero {
+  --paper: #eeeadf;
+  --print: #1d1b19;
+  --purple: #512e6e;
+  color: var(--print);
+  background: var(--paper);
+}
+
+.hero :is(a, button):focus-visible {
+  outline-color: var(--purple);
+}
+
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 66px);
+  padding-block: clamp(40px, 5.2vw, 86px);
+}
+
+.kicker, .captionLabel, .price, .index, .peelHint {
+  font: 500 11px/1.35 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: #555046;
+  margin-bottom: clamp(18px, 2.8vw, 42px);
+}
+
+.kicker > span:first-child {
+  width: 7px;
+  height: 7px;
+  background: var(--purple);
+}
+
+.location {
+  color: #615950;
+}
+
+.title {
+  font: 400 clamp(54px, 6.37vw, 110px)/.93 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: initial;
+}
+
+.title span, .title em {
+  display: block;
+}
+
+.title span {
+  white-space: nowrap;
+}
+
+.title em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.15em;
+  line-height: .78;
+  letter-spacing: -.045em;
+  color: var(--purple);
+}
+
+.description {
+  max-width: 34ch;
+  margin-top: clamp(20px, 3vw, 42px);
+  font-size: clamp(15px, 1.2vw, 19px);
+  line-height: 1.5;
+  color: #48433c;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: clamp(19px, 2.4vw, 33px);
+}
+
+.shop, .browse, .peelButton, .productLink {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: color .18s, background-color .18s, border-color .18s;
+}
+
+.shop {
+  padding: 9px 16px;
+  gap: 18px;
+  background: var(--print);
+  color: var(--paper);
+}
+
+.shop:hover {
+  background: var(--purple);
+}
+
+.browse {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.browse:hover, .productLink:hover {
+  color: var(--purple);
+}
+
+.figure {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #c5bdb0;
+}
+
+.stage, .singleArt {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.32;
+  isolation: isolate;
+  overflow: hidden;
+  background: #d7cdde;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 14% 11%;
+  border-inline: 1px solid #44345224;
+  background-image: linear-gradient(90deg, transparent calc(50% - .5px), #44345224 calc(50% - .5px), #44345224 calc(50% + .5px), transparent calc(50% + .5px));
+  pointer-events: none;
+}
+
+.index {
+  position: absolute;
+  top: 4%;
+  left: 3%;
+  color: #4a3e52;
+}
+
+.leftSticker, .rightSticker, .frontSticker {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+}
+
+.leftSticker {
+  --angle: -17deg;
+  left: 25%;
+  top: 54%;
+  width: 35%;
+}
+
+.rightSticker {
+  --angle: 14deg;
+  left: 73%;
+  top: 35%;
+  width: 33%;
+}
+
+.frontSticker {
+  --angle: -7deg;
+  left: 54%;
+  top: 52%;
+  width: 49%;
+  filter: drop-shadow(2px 6px 6px #30213750) drop-shadow(12px 22px 19px #30213735);
+}
+
+.stage:not([data-companions]) .frontSticker { left: 50%; }
+
+.frontSticker[data-ready] { opacity: 0; }
+
+.companionImage, .frontImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.companionImage {
+  filter: drop-shadow(2px 4px 4px #30213755);
+}
+
+.stickerCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  visibility: hidden;
+}
+
+.stickerCanvas[data-ready] {
+  visibility: visible;
+}
+
+.stickerCanvas[data-dragging] {
+  cursor: grabbing;
+}
+
+.peelControls {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  padding: 0 3% 2.3%;
+  gap: 8px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.peelButton {
+  pointer-events: auto;
+  flex-shrink: 0;
+  margin-left: auto;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 10px;
+  font-size: 13px;
+  border: 1px solid #a797ad;
+  background: var(--paper);
+}
+
+/* The visible control also covers the sticker until the canvas takes over. */
+.peelButton[data-activate-art]::before {
+  content: "";
+  position: absolute;
+  inset: 19% 23% 17% 31%;
+  transform: rotate(-7deg);
+  cursor: pointer;
+}
+
+.stage:not([data-companions]) .peelButton[data-activate-art]::before {
+  inset-inline: 27%;
+}
+
+.peelButton:not([aria-disabled="true"]):hover, .peelButton[data-peeled] {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: white;
+}
+
+.peelButton[aria-disabled="true"] {
+  opacity: .7;
+  cursor: default;
+}
+
+.peelButton[aria-busy="true"] {
+  cursor: wait;
+}
+
+.peelHint {
+  padding: 5px 6px;
+  background: #d7cdde;
+  color: #4a3e52;
+  font-size: 10px;
+}
+
+.peelHint:empty {
+  padding: 0;
+}
+
+.loadingIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 57px;
+  padding: 7px clamp(11px, 1.45vw, 22px) 7px;
+  border-top: 1px solid #c5bdb0;
+}
+
+.captionLabel {
+  display: block;
+  font-size: 9px;
+  color: #5d5549;
+}
+
+.productLink {
+  min-height: 24px;
+  justify-content: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.price {
+  flex-shrink: 0;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 1020px) {
+  .location { display: none; }
+  .shop { font-size: 14px; gap: 12px; }
+}
+
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 34px 26px; }
+  .title { font-size: clamp(47px, 14vw, 81px); }
+  .kicker { margin-bottom: 20px; }
+  .location { display: inline; }
+  .description { margin-top: 22px; }
+  .stage { aspect-ratio: 1.22; }
+}
+
+@media (max-width: 430px) {
+  .browsePrefix { display: none; }
+  .browse > span { text-transform: capitalize; }
+  .actions { column-gap: 12px; }
+}
+
+@media (max-width: 380px) {
+  .location { display: none; }
+  .shop { gap: 6px; padding-inline: 10px; }
+  .browse { gap: 4px; font-size: 13px; }
+  .peelHint { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero :is(a, button) { transition: none; }
+  .loadingIcon { animation: none; }
+}

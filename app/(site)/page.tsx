@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/hero";
-import { MarqueeBand } from "@/components/home/marquee-band";
 import { CategoryPanels } from "@/components/home/category-panels";
 import { FeaturedProducts } from "@/components/home/featured-products";
-import { Manifesto } from "@/components/home/manifesto";
-import { WildShowcase } from "@/components/home/wild-showcase";
-import { BandPosters, sortBandPosters } from "@/components/home/band-posters";
-import { getAllActiveProducts, getFeaturedProducts, orderFeaturedForHome } from "@/lib/products";
+import { StudioNote } from "@/components/home/studio-note";
+import { BandPosters } from "@/components/home/band-posters";
+import { getAllActiveProducts } from "@/lib/products";
 import { SITE } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [featuredRaw, allProducts] = await Promise.all([getFeaturedProducts(), getAllActiveProducts()]);
-  const featured = orderFeaturedForHome(featuredRaw);
-  const bandPosters = sortBandPosters(allProducts.filter((p) => p.category.slug === "band-posters"));
+  const allProducts = await getAllActiveProducts();
+  const bandPosters = allProducts.filter((p) => p.category.slug === "band-posters");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -59,13 +56,11 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
-      <MarqueeBand />
-      <CategoryPanels />
-      <FeaturedProducts products={featured} productCount={allProducts.length} />
-      <Manifesto />
+      <Hero products={allProducts} />
+      <FeaturedProducts products={allProducts} />
+      <CategoryPanels products={allProducts} />
       <BandPosters products={bandPosters} />
-      <WildShowcase />
+      <StudioNote />
     </>
   );
 }

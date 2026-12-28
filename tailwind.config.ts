@@ -12,12 +12,13 @@ const config: Config = {
         ink: "#080808",
         coal: "#111111",
         iron: "#191919",
-        bone: "#E8E1D4",
-        ash: "#99938B",
+        bone: "#F6F4EA",
+        ash: "#ACA9A8",
         violet: "#8052A5",
         "violet-deep": "#49305F",
-        acid: "#B7FF45",
-        line: "#34302F",
+        lilac: "#C5A1FF",
+        acid: "#BCFF28",
+        line: "#353535",
         paper: "#DED5C3"
       },
       fontFamily: {

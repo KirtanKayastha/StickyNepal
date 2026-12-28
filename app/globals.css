@@ -6,13 +6,13 @@
   --ink: #080808;
   --coal: #111111;
   --iron: #191919;
-  --bone: #e8e1d4;
-  --ash: #99938b;
+  --bone: #f6f4ea;
+  --ash: #aca9a8;
   --violet: #8052a5;
   --violet-deep: #49305f;
-  --acid: #b7ff45;
-  --line: #34302f;
-  --header-h: 72px;
+  --acid: #bcff28;
+  --line: #353535;
+  --header-h: 80px;
 
   /* Self-hosted via Fontsource (no runtime Google Fonts requests) */
   --font-gothic: "Pirata One", Georgia, serif;
@@ -24,23 +24,28 @@
 }
 
 * {
-  border-color: #34302f;
+  border-color: #353535;
 }
 
 html {
   background: #080808;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: #080808;
-  color: #e8e1d4;
+  color: #f6f4ea;
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 760px) {
+  :root { --header-h: 66px; }
 }
 
 /* Film grain over the whole experience */
@@ -50,18 +55,18 @@ body::after {
   inset: 0;
   z-index: 70;
   pointer-events: none;
-  opacity: 0.055;
+  opacity: 0.024;
   mix-blend-mode: screen;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: #b7ff45;
+  background: #bcff28;
   color: #080808;
 }
 
 :focus-visible {
-  outline: 2px solid #b7ff45;
+  outline: 2px solid #bcff28;
   outline-offset: 3px;
 }
 
@@ -74,7 +79,7 @@ body::after {
   background: #0b0b0b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #34302f;
+  background: #353535;
   border: 2px solid #0b0b0b;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -93,13 +98,13 @@ body::after {
   }
   select option {
     background: #111111;
-    color: #e8e1d4;
+    color: #f6f4ea;
   }
 }
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1680px] px-5 sm:px-8 lg:px-[5.5vw] 3xl:px-24;
   }
 
   .eyebrow {
@@ -174,11 +179,11 @@ body::after {
 @layer utilities {
   .text-outline {
     color: transparent;
-    -webkit-text-stroke: 1.6px #e8e1d4;
+    -webkit-text-stroke: 1.6px #f6f4ea;
   }
   .text-outline-acid {
     color: transparent;
-    -webkit-text-stroke: 1.6px #b7ff45;
+    -webkit-text-stroke: 1.6px #bcff28;
   }
   .text-outline-violet {
     color: transparent;

@@ -36,7 +36,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={compact ? "" : "w-full max-w-xl"}>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2 sm:flex-row sm:gap-0">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2 min-[440px]:flex-row min-[440px]:gap-0">
         <label htmlFor={compact ? "newsletter-footer-compact" : "newsletter-footer"} className="sr-only">
           Email address
         </label>
@@ -50,15 +50,15 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
             setEmail(e.target.value);
             if (status === "error" || status === "success") setStatus("idle");
           }}
-          placeholder="YOUR@EMAIL.COM"
-          className="min-w-0 flex-1 rounded-none border border-line bg-ink px-4 py-4 font-mono text-[13px] uppercase tracking-[0.12em] text-bone placeholder:text-ash/50 transition-colors focus:border-acid focus:outline-none sm:border-r-0"
+          placeholder="Your email address"
+          className="min-h-12 min-w-0 flex-1 rounded-none border border-[#706a71] bg-ink px-3 py-3 text-base text-bone placeholder:text-ash focus:border-acid focus:outline-none min-[440px]:border-r-0"
           aria-describedby="newsletter-status"
           aria-invalid={status === "error"}
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          className="btn-acid shrink-0 !px-7"
+          className="btn-acid shrink-0 !px-4"
         >
           {status === "loading" ? (
             <>
@@ -79,11 +79,11 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
         id="newsletter-status"
         role="status"
         aria-live="polite"
-        className={`mt-3 min-h-[18px] font-mono text-[11px] uppercase tracking-[0.14em] ${
-          status === "error" ? "text-[#ff8f7a]" : status === "success" ? "text-acid" : "text-ash/70"
+        className={`mt-2 text-sm ${
+          status === "error" ? "text-[#ff8f7a]" : status === "success" ? "text-acid" : "text-ash"
         }`}
       >
-        {message || "No spam. Only drops, restocks and the occasional manifesto."}
+        {message || "Get an email when a design drops or comes back in stock."}
       </p>
     </div>
   );

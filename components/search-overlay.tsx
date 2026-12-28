@@ -7,8 +7,9 @@ import { ArrowRight, ArrowUpRight, Clock, Loader2, Search, TrendingUp, X } from 
 import { useStore } from "./store-provider";
 import { ArtImage } from "./art-image";
 import { formatNPR } from "@/lib/money";
-import { SUGGESTED_SEARCHES, CATEGORY_COPY } from "@/lib/constants";
+import { SUGGESTED_SEARCHES } from "@/lib/constants";
 import type { SearchProductDTO } from "@/lib/types";
+import { useDialogFocus } from "./use-dialog-focus";
 
 const CATEGORY_LINKS = [
   { slug: "band-stickers", label: "Band Stickers" },
@@ -38,19 +39,27 @@ function readRecent(): SearchProductDTO[] {
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen } = useStore();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchProductDTO[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [response, setResponse] = useState<{
+    request: string;
+    results: SearchProductDTO[];
+    total: number;
+    error?: true;
+  } | null>(null);
   const [recent, setRecent] = useState<SearchProductDTO[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const dialog = useDialogFocus(searchOpen);
+  const request = query.trim();
+  const current = response?.request === request ? response : null;
+  const results = current?.results ?? [];
+  const total = current?.total ?? 0;
+  const loading = !current;
 
   const close = useCallback(() => setSearchOpen(false), [setSearchOpen]);
 
   // `/` and Cmd/Ctrl+K open search (when not typing in a field).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!searchOpen && document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       const target = e.target as HTMLElement | null;
       const typing =
         target &&
@@ -74,56 +83,41 @@ export function SearchOverlay() {
 
   // Focus + recent items when opened
   useEffect(() => {
-    if (!searchOpen) {
-      abortRef.current?.abort();
-      return;
-    }
+    if (!searchOpen) return;
     setRecent(readRecent());
-    const t = setTimeout(() => inputRef.current?.focus(), 140);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [searchOpen, close]);
 
   // Live search with a short debounce so typing feels instant.
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!searchOpen) return;
-    abortRef.current?.abort();
     const controller = new AbortController();
-    abortRef.current = controller;
-    setLoading(true);
-    setError(null);
-    const q = query.trim();
+    setResponse(null);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(request)}`, {
           signal: controller.signal,
           cache: "no-store"
         });
         if (!res.ok) throw new Error("search failed");
         const data = (await res.json()) as { results: SearchProductDTO[]; total: number };
-        setResults(data.results || []);
-        setTotal(data.total || 0);
-      } catch (err) {
-        if ((err as Error).name === "AbortError") return;
-        setError("Search hiccup. Try typing again.");
-        setResults([]);
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) setResponse({ request, results: data.results, total: data.total });
+      } catch {
+        if (!controller.signal.aborted) setResponse({ request, error: true, results: [], total: 0 });
       }
-    }, q ? 130 : 30);
+    }, request ? 130 : 30);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, searchOpen]);
+  }, [request, retry, searchOpen]);
 
-  const isQuery = query.trim().length > 0;
+  const isQuery = request.length > 0;
 
   function pickSuggestion(term: string) {
     setQuery(term);
@@ -134,6 +128,7 @@ export function SearchOverlay() {
     <AnimatePresence>
       {searchOpen && (
         <motion.div
+          ref={dialog}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -179,6 +174,7 @@ export function SearchOverlay() {
                 </label>
                 <input
                   ref={inputRef}
+                  data-initial-focus
                   id="site-search"
                   type="search"
                   value={query}
@@ -201,7 +197,7 @@ export function SearchOverlay() {
                     <X className="h-4 w-4" />
                   </button>
                 )}
-                {loading && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-acid" aria-hidden="true" />}
+                {loading && <Loader2 className="h-5 w-5 shrink-0 motion-safe:animate-spin text-acid" aria-hidden="true" />}
               </div>
 
               {/* suggestions */}
@@ -242,21 +238,21 @@ export function SearchOverlay() {
                 {/* results */}
                 <div className="lg:col-span-8">
                   <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
-                    <h3 className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-acid">
+                    <h3 aria-live="polite" className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-acid">
                       {isQuery ? <Search className="h-3.5 w-3.5" /> : <TrendingUp className="h-3.5 w-3.5" />}
-                      {isQuery ? `Live results — ${total}` : "Trending in the stash"}
+                      {loading ? "Searching…" : current?.error ? "Search unavailable" : isQuery ? `Live results — ${total}` : "Trending in the stash"}
                     </h3>
-                    {isQuery && !loading && (
+                    {isQuery && !loading && !current?.error && (
                       <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash">
                         {total === 0 ? "0 matches" : total > results.length ? `Showing ${results.length} of ${total}` : `${results.length} shown`}
                       </span>
                     )}
                   </div>
 
-                  {error ? (
+                  {current?.error ? (
                     <div className="border border-line bg-coal p-8 text-center">
-                      <p className="font-condensed text-xl uppercase tracking-wide text-bone">{error}</p>
-                      <button type="button" onClick={() => setQuery((q) => q + " ")} className="btn-outline mt-4">
+                      <p className="font-condensed text-xl uppercase tracking-wide text-bone">Search couldn&apos;t load. Try again.</p>
+                      <button type="button" onClick={() => setRetry((attempt) => attempt + 1)} className="btn-outline mt-4">
                         Try again
                       </button>
                     </div>
@@ -338,7 +334,7 @@ export function SearchOverlay() {
 
                   {isQuery && results.length > 0 && (
                     <Link
-                      href={`/shop?q=${encodeURIComponent(query.trim())}`}
+                      href={`/shop?q=${encodeURIComponent(request)}`}
                       onClick={close}
                       className="group mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-acid transition-colors hover:text-bone"
                     >
